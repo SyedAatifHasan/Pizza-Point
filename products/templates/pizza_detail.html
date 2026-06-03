@@ -1,0 +1,293 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ pizza.pizza_name }} — Pizza Point{% endblock %}
+{% block start %}
+<style>
+    .detail-wrap {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        align-items: start;
+    }
+    .detail-img-wrap {
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid #e8e8e4;
+        background: #fff;
+        position: relative;
+    }
+    .detail-img-wrap img {
+        width: 100%;
+        height: 380px;
+        object-fit: cover;
+        display: block;
+    }
+    .detail-info { display: flex; flex-direction: column; gap: 1rem; }
+    .detail-category { font-size: 12px; font-weight: 500; color: #888; text-transform: uppercase; letter-spacing: 0.05em; }
+    .detail-name { font-size: 26px; font-weight: 700; color: #111; line-height: 1.2; }
+    .detail-desc { font-size: 14px; color: #555; line-height: 1.6; }
+    .detail-price-row { display: flex; align-items: center; gap: 12px; }
+    .detail-price { font-size: 24px; font-weight: 700; color: #111; }
+    .detail-original { font-size: 16px; color: #bbb; text-decoration: line-through; }
+    .detail-discount-badge { font-size: 12px; font-weight: 600; background: #d1fae5; color: #065f46; padding: 3px 10px; border-radius: 999px; }
+    .detail-rating-row { display: flex; align-items: center; gap: 10px; }
+    .stars-display { color: #f59e0b; font-size: 18px; letter-spacing: 2px; }
+    .rating-text { font-size: 13px; color: #888; }
+
+    /* Toppings */
+    .toppings-wrap { margin-top: 4px; }
+    .toppings-label { font-size: 12px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+    .toppings-list { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0; }
+    .topping-chip {
+        font-size: 12px; font-weight: 500;
+        background: #f5f5f0; color: #444;
+        border: 1px solid #e8e8e4;
+        border-radius: 999px; padding: 3px 12px;
+        display: flex; align-items: center; gap: 5px;
+    }
+    .topping-chip::before { content: '●'; font-size: 7px; color: #0f6e56; }
+
+    .btn-add-cart {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 12px 28px; background: #111; color: #fff;
+        border: none; border-radius: 10px; font-size: 14px;
+        font-weight: 600; cursor: pointer; text-decoration: none;
+        transition: opacity 0.15s;
+    }
+    .btn-add-cart:hover { opacity: 0.85; color: #fff; }
+    .wishlist-icon {
+        position: absolute; top: 10px; right: 10px;
+        width: 32px; height: 32px;
+        background: rgba(255,255,255,0.92); border-radius: 999px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 15px; border: 1px solid #e8e8e4;
+        text-decoration: none; transition: background 0.15s; color: #111;
+    }
+    .wishlist-icon:hover { background: #fff5f4; }
+    .action-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    /* Reviews */
+    .reviews-section { margin-top: 2.5rem; }
+    .reviews-title { font-size: 18px; font-weight: 600; color: #111; margin-bottom: 1.25rem; }
+    .review-form-wrap { background: #fff; border: 1px solid #e8e8e4; border-radius: 12px; padding: 1.25rem; margin-bottom: 1.5rem; }
+    .review-form-title { font-size: 14px; font-weight: 600; color: #111; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
+    .star-picker { display: flex; gap: 6px; margin-bottom: 1rem; }
+    .star-btn { font-size: 24px; background: none; border: none; cursor: pointer; color: #e8e8e4; transition: color 0.1s; }
+    .star-btn.active, .star-btn:hover { color: #f59e0b; }
+    .review-textarea { width: 100%; min-height: 90px; padding: 10px 12px; font-size: 13px; border: 1px solid #e8e8e4; border-radius: 8px; font-family: inherit; resize: vertical; outline: none; margin-bottom: 1rem; box-sizing: border-box; }
+    .review-textarea:focus { border-color: #aaa; box-shadow: 0 0 0 3px rgba(0,0,0,0.06); }
+    .review-list { display: flex; flex-direction: column; gap: 12px; }
+    .review-card { background: #fff; border: 1px solid #e8e8e4; border-radius: 12px; padding: 1rem 1.25rem; position: relative; }
+    .review-card.own-review { border-color: #d4d4cc; background: #fafaf8; }
+    .review-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .review-user { font-size: 13px; font-weight: 600; color: #111; }
+    .review-stars { color: #f59e0b; font-size: 14px; }
+    .review-date { font-size: 11px; color: #bbb; }
+    .review-comment { font-size: 13px; color: #555; line-height: 1.5; margin-top: 4px; }
+    .no-reviews { text-align: center; padding: 2rem; background: #fff; border: 1px solid #e8e8e4; border-radius: 12px; color: #888; font-size: 14px; }
+    .review-menu-wrap { position: relative; }
+    .review-menu-btn { background: none; border: none; cursor: pointer; color: #bbb; font-size: 18px; padding: 2px 6px; border-radius: 6px; line-height: 1; transition: background 0.15s, color 0.15s; }
+    .review-menu-btn:hover { background: #f5f5f0; color: #555; }
+    .review-dropdown { display: none; position: absolute; right: 0; top: 110%; background: #fff; border: 1px solid #e8e8e4; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.10); min-width: 130px; z-index: 50; overflow: hidden; }
+    .review-dropdown.open { display: block; }
+    .review-dropdown button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; font-size: 13px; font-weight: 500; background: none; border: none; cursor: pointer; text-decoration: none; color: #333; transition: background 0.12s; text-align: left; }
+    .review-dropdown button:hover { background: #f5f5f0; }
+    .review-dropdown .dd-delete { color: #b91c1c; }
+    .review-dropdown .dd-delete:hover { background: #fef2f2; }
+
+    /* Star summary bar */
+    .rating-summary { display: flex; align-items: center; gap: 16px; background: #fff; border: 1px solid #e8e8e4; border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 1.25rem; }
+    .rating-big { text-align: center; min-width: 60px; }
+    .rating-big-num { font-size: 36px; font-weight: 700; color: #111; line-height: 1; }
+    .rating-big-stars { color: #f59e0b; font-size: 16px; margin-top: 4px; }
+    .rating-big-count { font-size: 11px; color: #888; margin-top: 2px; }
+    .rating-bars { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .rating-bar-row { display: flex; align-items: center; gap: 8px; font-size: 11px; color: #888; }
+    .rating-bar-track { flex: 1; height: 6px; background: #f5f5f0; border-radius: 999px; overflow: hidden; }
+    .rating-bar-fill { height: 100%; background: #f59e0b; border-radius: 999px; }
+
+    @media (max-width: 700px) {
+        .detail-wrap { grid-template-columns: 1fr; }
+        .detail-img-wrap img { height: 260px; }
+    }
+</style>
+
+<div style="margin-bottom: 1rem;">
+    <a href="/" style="font-size:13px;color:#888;text-decoration:none;">← Back to Menu</a>
+</div>
+
+<div class="detail-wrap">
+    <div class="detail-img-wrap">
+        {% if pizza.images %}
+        <img src="{{ pizza.images.url }}" alt="{{ pizza.pizza_name }}" />
+        {% else %}
+        <div style="width:100%;height:380px;display:flex;align-items:center;justify-content:font-size:5rem;background:#f5f5f0;">🍕</div>
+        {% endif %}
+        {% if user.is_authenticated %}
+        <a href="{% url 'toggle_wishlist' pizza.uid %}" class="wishlist-icon"
+            title="{% if pizza.uid in user_wishlist_pks %}Remove from wishlist{% else %}Add to wishlist{% endif %}">
+            {% if pizza.uid in user_wishlist_pks %}
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M11.5 4v-.5a3.5 3.5 0 1 0-7 0V4H1v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4zM8 1a2.5 2.5 0 0 1 2.5 2.5V4h-5v-.5A2.5 2.5 0 0 1 8 1m0 6.993c1.664-1.711 5.825 1.283 0 5.132-5.825-3.85-1.664-6.843 0-5.132"/></svg>
+            {% else %}
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M10.5 3.5a2.5 2.5 0 0 0-5 0V4h5zm1 0V4H15v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V4h3.5v-.5a3.5 3.5 0 1 1 7 0M14 14V5H2v9a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1M8 7.993c1.664-1.711 5.825 1.283 0 5.132-5.825-3.85-1.664-6.843 0-5.132"/></svg>
+            {% endif %}
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="detail-info">
+        <div class="detail-category">{{ pizza.category.category_name }}</div>
+        <div class="detail-name">{{ pizza.pizza_name }}</div>
+
+        {% if pizza.description %}
+        <div class="detail-desc">
+            <ul class="toppings-list">
+                {% for line in pizza.description.splitlines %}
+                    {% if line.strip %}
+                    <li class="topping-chip">{{ line.strip }}</li>
+                    {% endif %}
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <div class="detail-rating-row">
+            <div class="stars-display">
+                {% for i in "12345" %}{% if forloop.counter <= avg_stars %}★{% else %}☆{% endif %}{% endfor %}
+            </div>
+            <span class="rating-text">{{ avg_stars }} ({{ total_reviews }} review{{ total_reviews|pluralize }})</span>
+        </div>
+
+        <div class="detail-price-row">
+            <div class="detail-price">Rs. {{ pizza.get_discounted_price|floatformat:0 }}</div>
+            {% if pizza.discount and pizza.discount.active %}
+            <div class="detail-original">Rs. {{ pizza.price }}</div>
+            <div class="detail-discount-badge">{{ pizza.discount.percentage }}% OFF</div>
+            {% endif %}
+        </div>
+
+        <div class="action-row">
+            {% if request.user.is_authenticated %}
+            <a href="{% url 'add_cart' pizza.uid %}" class="btn-add-cart">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5M3.102 4l1.313 7h8.17l1.313-7zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4m7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4m-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2m7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/></svg>
+                Add to Cart
+            </a>
+            <a href="{% url 'add_cart' pizza.uid %}?buynow=1" class="btn-add-cart" style="background:#0f6e56;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M11.251.068a.5.5 0 0 1 .227.58L9.677 6.5H13a.5.5 0 0 1 .364.843l-8 8.5a.5.5 0 0 1-.842-.49L6.323 9.5H3a.5.5 0 0 1-.364-.843l8-8.5a.5.5 0 0 1 .615-.09zM4.157 8.5H7a.5.5 0 0 1 .478.647L6.11 13.59l5.732-6.09H9a.5.5 0 0 1-.478-.647L9.89 2.41z"/></svg>
+                Buy Now
+            </a>
+            {% else %}
+            <a href="/login/" class="btn-add-cart">Login to Order</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Reviews Section -->
+<div class="reviews-section">
+    <div class="reviews-title">Reviews & Ratings</div>
+
+    <!-- Rating summary bar -->
+    {% if total_reviews %}
+    <div class="rating-summary">
+        <div class="rating-big">
+            <div class="rating-big-num">{{ avg_stars }}</div>
+            <div class="rating-big-stars">
+                {% for i in "12345" %}{% if forloop.counter <= avg_stars %}★{% else %}☆{% endif %}{% endfor %}
+            </div>
+            <div class="rating-big-count">{{ total_reviews }} review{{ total_reviews|pluralize }}</div>
+        </div>
+        <div class="rating-bars">
+            {% for star in "54321" %}
+            {% with s=forloop.counter %}
+            <div class="rating-bar-row">
+                <span style="min-width:10px;">{{ star }}</span>
+                <span style="color:#f59e0b;font-size:11px;">★</span>
+                <div class="rating-bar-track">
+                    <div class="rating-bar-fill" style="width:{% widthratio reviews|length total_reviews 100 %}%"></div>
+                </div>
+            </div>
+            {% endwith %}
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if request.user.is_authenticated %}
+    <div class="review-form-wrap">
+        <div class="review-form-title">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M14 1a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H4.414A2 2 0 0 0 3 11.586l-2 2V2a1 1 0 0 1 1-1zM2 0a2 2 0 0 0-2 2v12.793a.5.5 0 0 0 .854.353l2.853-2.853A1 1 0 0 1 4.414 12H14a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2z"/><path d="M3 3.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5M3 6a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9A.5.5 0 0 1 3 6m0 2.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5"/></svg>
+            Write a Review
+        </div>
+        <form method="POST">
+            {% csrf_token %}
+            <div class="star-picker" id="starPicker">
+                {% for i in "12345" %}
+                <button type="button" class="star-btn" data-val="{{ forloop.counter }}" onclick="setStar({{ forloop.counter }})">★</button>
+                {% endfor %}
+            </div>
+            <input type="hidden" name="stars" id="starsInput" value="5">
+            <textarea name="comment" class="review-textarea" placeholder="Share your experience with this pizza..."></textarea>
+            <button type="submit" class="btn-add-cart" style="padding:9px 20px;font-size:13px;">Submit Review</button>
+        </form>
+    </div>
+    {% endif %}
+
+    <div class="review-list">
+        {% for review in reviews %}
+        <div class="review-card {% if request.user == review.user %}own-review{% endif %}">
+            <div class="review-header">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span class="review-user">
+                        {{ review.user.username }}
+                        {% if request.user == review.user %}<span style="font-size:10px;font-weight:500;color:#888;">(you)</span>{% endif %}
+                    </span>
+                    <span class="review-stars">{% for i in "12345" %}{% if forloop.counter <= review.stars %}★{% endif %}{% endfor %}</span>
+                    <span class="review-date">{{ review.created_at|date:"M d, Y" }}</span>
+                </div>
+                {% if request.user == review.user %}
+                <div class="review-menu-wrap">
+                    <button class="review-menu-btn" onclick="toggleDropdown(this)" title="Options">⋯</button>
+                    <div class="review-dropdown">
+                        <form method="POST" action="{% url 'delete_review' review.id %}" style="margin:0;">
+                            {% csrf_token %}
+                            <button type="submit" class="dd-delete" onclick="return confirm('Delete your review?')">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/><path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/></svg>
+                                Delete
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% if review.comment %}
+            <div class="review-comment">{{ review.comment }}</div>
+            {% endif %}
+        </div>
+        {% empty %}
+        <div class="no-reviews">No reviews yet. Be the first to review this pizza!</div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+function setStar(val) {
+    document.querySelectorAll('#starPicker .star-btn').forEach((btn, i) => {
+        btn.classList.toggle('active', i < val);
+    });
+    document.getElementById('starsInput').value = val;
+}
+setStar(5);
+
+function toggleDropdown(btn) {
+    const dd = btn.nextElementSibling;
+    document.querySelectorAll('.review-dropdown.open').forEach(el => { if (el !== dd) el.classList.remove('open'); });
+    dd.classList.toggle('open');
+}
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('.review-menu-wrap')) {
+        document.querySelectorAll('.review-dropdown.open').forEach(el => el.classList.remove('open'));
+    }
+});
+</script>
+{% endblock %}

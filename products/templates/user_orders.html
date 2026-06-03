@@ -1,0 +1,497 @@
+{% extends 'base.html' %}
+{% block title %}My Orders — Pizza Order{% endblock %}
+{% block start %}
+
+<style>
+    /* =========================
+   Orders Page UI
+========================= */
+.orders-wrap{
+    max-width:780px;
+    margin:0 auto;
+    padding:1.6rem 1rem 3rem;
+}
+
+.page-title{
+    font-size:24px;
+    font-weight:700;
+    color:#111;
+    margin-bottom:1.4rem;
+    letter-spacing:-0.3px;
+}
+
+.orders-meta{
+    font-size:13px;
+    color:#8b8b8b;
+    margin-bottom:1rem;
+}
+
+.order-card,
+.filter-card,
+.empty{
+    background:#fff;
+    border:1px solid #ecece7;
+    border-radius:18px;
+    overflow:hidden;
+    margin-bottom:16px;
+    box-shadow:
+        0 1px 2px rgba(0,0,0,0.02),
+        0 6px 18px rgba(0,0,0,0.03);
+}
+
+.filter-card{
+    padding:1.2rem 1.3rem;
+}
+
+.filter-card-title{
+    font-size:11px;
+    font-weight:700;
+    color:#999;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    margin-bottom:1rem;
+}
+
+.filter-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:10px;
+    margin-bottom:12px;
+}
+
+.filter-group{
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+}
+
+.filter-group label{
+    font-size:12px;
+    font-weight:500;
+    color:#666;
+}
+
+.filter-grid input,
+.filter-grid select{
+    width:100%;
+    padding:10px 12px;
+    border-radius:10px;
+    border:1px solid #e4e4df;
+    background:#fff;
+    font-size:13px;
+    color:#111;
+}
+
+.filter-grid input:focus,
+.filter-grid select:focus{
+    outline:none;
+    border-color:#bbb;
+    box-shadow:0 0 0 3px rgba(0,0,0,0.03);
+}
+
+.filter-actions{
+    display:flex;
+    gap:8px;
+    margin-top:6px;
+}
+
+.filter-btn,
+.btn-shop{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    padding:10px 18px;
+    background:#111;
+    color:#fff;
+    border:none;
+    border-radius:10px;
+    font-size:13px;
+    font-weight:600;
+    text-decoration:none;
+}
+
+.clear-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:10px 16px;
+    border-radius:10px;
+    font-size:13px;
+    font-weight:500;
+    text-decoration:none;
+    background:#fff;
+    border:1px solid #ececec;
+    color:#666;
+}
+
+.order-header{
+    padding:14px 18px;
+    background:#fcfcfa;
+    border-bottom:1px solid #f1f1ed;
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.order-id{
+    font-size:14px;
+    font-weight:700;
+    color:#111;
+}
+
+.order-date{
+    font-size:12px;
+    color:#999;
+    margin-top:3px;
+}
+
+.order-meta-right{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    align-items:center;
+}
+
+.pill{
+    font-size:11px;
+    font-weight:600;
+    padding:5px 10px;
+    border-radius:999px;
+}
+
+.pill-pending{
+    background:#fff4d6;
+    color:#a16207;
+}
+
+.pill-delivered{
+    background:#dcfce7;
+    color:#166534;
+}
+
+.pill-out{
+    background:#dbeafe;
+    color:#1d4ed8;
+}
+
+.pill-cod{
+    background:#fef9c3;
+    color:#854d0e;
+}
+
+.pill-esewa{
+    background:#dcfce7;
+    color:#166534;
+}
+
+.pill-khalti{
+    background:#ede9fe;
+    color:#6d28d9;
+}
+
+.pill-paid{
+    background:#d1fae5;
+    color:#065f46;
+}
+
+.pill-otp{
+    background:#f4f4f2;
+    color:#555;
+    font-family:monospace;
+}
+
+.order-items{
+    padding:16px 18px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+}
+
+.item{
+    display:flex;
+    align-items:center;
+    gap:14px;
+}
+
+.item img{
+    width:72px;
+    height:60px;
+    object-fit:cover;
+    border-radius:12px;
+    border:1px solid #efefef;
+}
+
+.item-img-placeholder{
+    width:72px;
+    height:60px;
+    border-radius:12px;
+    background:#f5f5f2;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:24px;
+}
+
+.item-info{
+    flex:1;
+    min-width:0;
+}
+
+.item-name{
+    font-size:15px;
+    font-weight:600;
+    color:#111;
+    margin-bottom:4px;
+}
+
+.item-qty{
+    font-size:12px;
+    color:#8d8d8d;
+}
+
+.price-discounted{
+    font-size:15px;
+    font-weight:700;
+    color:#0f6e56;
+}
+
+.price-original{
+    font-size:12px;
+    color:#b1b1b1;
+    text-decoration:line-through;
+}
+
+.price-regular{
+    font-size:14px;
+    font-weight:600;
+}
+
+.discount-badge{
+    font-size:10px;
+    font-weight:600;
+    background:#fef3c7;
+    color:#92400e;
+    padding:3px 7px;
+    border-radius:999px;
+}
+
+.order-footer{
+    padding:14px 18px;
+    background:#fcfcfa;
+    border-top:1px solid #f1f1ed;
+}
+
+.footer-row{
+    display:flex;
+    justify-content:space-between;
+    font-size:13px;
+    color:#777;
+    margin-bottom:5px;
+}
+
+.footer-row.total{
+    margin-top:10px;
+    padding-top:10px;
+    border-top:1px solid #ececec;
+    font-size:15px;
+    font-weight:700;
+    color:#111;
+}
+
+.footer-row.total span:last-child{
+    color:#0f6e56;
+}
+
+.footer-row.saved span:last-child{
+    color:#0f6e56;
+    font-weight:600;
+}
+
+.empty{
+    text-align:center;
+    padding:4.5rem 1.5rem;
+}
+
+.empty-title{
+    font-size:18px;
+    font-weight:700;
+}
+
+.empty-sub{
+    font-size:13px;
+    color:#8d8d8d;
+}
+
+@media (max-width:640px){
+
+    .filter-grid{
+        grid-template-columns:1fr;
+    }
+
+    .filter-actions{
+        flex-direction:column;
+    }
+
+    .filter-btn,
+    .clear-btn,
+    .btn-shop{
+        width:100%;
+    }
+}
+</style>
+
+<div class="orders-wrap">
+
+    <div class="page-title">My Orders</div>
+
+    <form method="get" class="filter-card">
+        <div class="filter-card-title">Filter orders</div>
+        <div class="filter-grid">
+
+            <div class="filter-group">
+                <label>From date</label>
+                <input type="date" name="date_from" value="{{ date_from }}">
+            </div>
+
+            <div class="filter-group">
+                <label>To date</label>
+                <input type="date" name="date_to" value="{{ date_to }}">
+            </div>
+
+            <div class="filter-group">
+                <label>Status</label>
+                <select name="status">
+                    <option value="">All</option>
+                    <option value="PENDING"          {% if status_filter == 'PENDING' %}selected{% endif %}>Pending</option>
+                    <option value="OUT_FOR_DELIVERY" {% if status_filter == 'OUT_FOR_DELIVERY' %}selected{% endif %}>Out for Delivery</option>
+                    <option value="DELIVERED"        {% if status_filter == 'DELIVERED' %}selected{% endif %}>Delivered</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Payment method</label>
+                <select name="payment">
+                    <option value="">All methods</option>
+                    <option value="COD"    {% if request.GET.payment == 'COD' %}selected{% endif %}>COD</option>
+                    <option value="ESEWA"  {% if request.GET.payment == 'ESEWA' %}selected{% endif %}>eSewa</option>
+                    <option value="KHALTI" {% if request.GET.payment == 'KHALTI' %}selected{% endif %}>Khalti</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Item name</label>
+                <input type="text" name="item" value="{{ request.GET.item }}" placeholder="e.g. Margherita">
+            </div>
+
+            <div class="filter-group">
+                <label>Min total (Rs.)</label>
+                <input type="number" name="min_total" value="{{ request.GET.min_total }}" placeholder="0" min="0">
+            </div>
+
+            <div class="filter-group">
+                <label>Max total (Rs.)</label>
+                <input type="number" name="max_total" value="{{ request.GET.max_total }}" placeholder="9999" min="0">
+            </div>
+
+        </div>
+        <div class="filter-actions">
+            <button type="submit" class="filter-btn">Filter</button>
+            <a href="{% url 'orders' %}" class="clear-btn">Clear</a>
+        </div>
+    </form>
+
+    {% if orders %}
+        <div class="orders-meta">{{ orders|length }} order{{ orders|length|pluralize }} found</div>
+
+        {% for order in orders %}
+        <div class="order-card">
+            <div class="order-header">
+                <div class="order-meta-left">
+                    <div class="order-id">Order #{{ order.order_id }}</div>
+                    <div class="order-date">{{ order.created_at|date:"d M Y, H:i" }}</div>
+                </div>
+                <div class="order-meta-right">
+                    {% if order.status == 'PENDING' %}
+                        <span class="pill pill-pending">⏳ Pending</span>
+                    {% elif order.status == 'OUT_FOR_DELIVERY' %}
+                        <span class="pill pill-out">🚴 Out for Delivery</span>
+                    {% elif order.status == 'DELIVERED' %}
+                        <span class="pill pill-delivered">✓ Delivered</span>
+                    {% endif %}
+                    {% if order.payment_method == 'COD' %}
+                        <span class="pill pill-cod">COD</span>
+                    {% elif order.payment_method == 'ESEWA' %}
+                        <span class="pill pill-esewa">eSewa</span>
+                    {% elif order.payment_method == 'KHALTI' %}
+                        <span class="pill pill-khalti">Khalti</span>
+                    {% endif %}
+                    {% if order.payment_status == 'COMPLETED' %}
+                        <span class="pill pill-paid">✓ Paid</span>
+                    {% endif %}
+                    {% if order.otp %}
+                        <span class="pill pill-otp" title="Share with delivery person">OTP: {{ order.otp }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="order-items">
+                {% for item in order.items %}
+                <div class="item">
+                    {% if item.images %}
+                        <img src="{{ item.images }}" alt="{{ item.name }}">
+                    {% else %}
+                        <div class="item-img-placeholder">🍕</div>
+                    {% endif %}
+                    <div class="item-info">
+                        <div class="item-name">{{ item.name }}</div>
+                        <div class="item-qty">
+                            {{ item.quantity }} × Rs. {{ item.price }}
+                            {% if item.has_discount %}
+                                <span class="discount-badge">-{{ item.discount_pct }}%</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="item-price">
+                        {% if item.has_discount %}
+                            <div class="price-original">Rs. {{ item.total_item_price }}</div>
+                            <div class="price-discounted">Rs. {{ item.total_discounted }}</div>
+                        {% else %}
+                            <div class="price-regular">Rs. {{ item.total_item_price }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="order-footer">
+                <div class="footer-row">
+                    <span>Subtotal</span>
+                    <span>Rs. {{ order.original_total }}</span>
+                </div>
+                {% if order.discount_total > 0 %}
+                <div class="footer-row saved">
+                    <span>You saved</span>
+                    <span>− Rs. {{ order.discount_total }}</span>
+                </div>
+                {% endif %}
+                <div class="footer-row total">
+                    <span>Total</span>
+                    <span>Rs. {{ order.total_after_discount }}</span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+    {% else %}
+    <div class="empty">
+        <div class="empty-icon">🧾</div>
+        <div class="empty-title">No orders found</div>
+        <p class="empty-sub">Try adjusting your filters or place a new order.</p>
+        <a href="/" class="btn-shop">Browse pizzas</a>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

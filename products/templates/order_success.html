@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% block title %}Order Placed — Pizza Order{% endblock %}
+{% block start %}
+
+<style>
+    .success-wrap {
+        min-height: calc(100vh - 56px - 56px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 1rem;
+    }
+    .success-card {
+        background: #fff;
+        border: 1px solid #e8e8e4;
+        border-radius: 14px;
+        padding: 2.5rem 2rem;
+        width: 100%;
+        max-width: 440px;
+        text-align: center;
+    }
+    .success-icon {
+        width: 64px;
+        height: 64px;
+        background: #d1fae5;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.25rem;
+    }
+    .success-icon svg { width: 30px; height: 30px; stroke: #065f46; }
+
+    .success-title {
+        font-size: 18px;
+        font-weight: 500;
+        color: #111;
+        margin-bottom: 8px;
+    }
+    .success-sub {
+        font-size: 13px;
+        color: #888;
+        margin-bottom: 1.5rem;
+        line-height: 1.6;
+    }
+
+    /* Payment method badge */
+    .pay-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 500;
+        padding: 5px 14px;
+        border-radius: 999px;
+        margin-bottom: 1.25rem;
+    }
+    .pay-badge.cod     { background: #f5f5f0; color: #444; border: 1px solid #e8e8e4; }
+    .pay-badge.esewa   { background: #f0faf4; color: #065f46; border: 1px solid #6ee7b7; }
+    .pay-badge.khalti  { background: #f8f4fd; color: #5C2D91; border: 1px solid #d8c8f0; }
+
+    /* OTP notice */
+    .otp-notice {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        background: #f0f9ff;
+        border: 1px solid #bae6fd;
+        border-radius: 8px;
+        padding: 12px 14px;
+        text-align: left;
+        margin-bottom: 1.5rem;
+    }
+    .otp-notice svg { width: 16px; height: 16px; stroke: #0369a1; flex-shrink: 0; margin-top: 1px; }
+    .otp-notice p { font-size: 13px; color: #0369a1; margin: 0; line-height: 1.5; }
+
+    /* Action buttons */
+    .actions { display: flex; flex-direction: column; gap: 8px; }
+    .btn-primary-action {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px;
+        font-size: 14px;
+        font-weight: 500;
+        background: #111;
+        color: #fff;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: opacity 0.15s;
+    }
+    .btn-primary-action:hover { opacity: 0.85; }
+    .btn-primary-action svg { width: 15px; height: 15px; stroke: #fff; }
+
+    .btn-secondary-action {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px;
+        font-size: 14px;
+        font-weight: 500;
+        background: #fff;
+        color: #111;
+        border: 1px solid #e8e8e4;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: background 0.15s;
+    }
+    .btn-secondary-action:hover { background: #f5f5f0; }
+    .btn-secondary-action svg { width: 15px; height: 15px; stroke: #111; }
+</style>
+
+<div class="success-wrap">
+    <div class="success-card">
+
+        <div class="success-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5">
+                <polyline points="20 6 9 17 4 12"/>
+            </svg>
+        </div>
+
+        <p class="success-title">Order placed successfully</p>
+        <p class="success-sub">
+            Your pizza is being prepared and will be on its way soon.
+        </p>
+
+        {% if order %}
+            {% if order.payment_method == 'COD' %}
+            <span class="pay-badge cod">💵 Cash on delivery</span>
+            {% elif order.payment_method == 'ESEWA' %}
+            <span class="pay-badge esewa">Paid via eSewa</span>
+            {% elif order.payment_method == 'KHALTI' %}
+            <span class="pay-badge khalti">Paid via Khalti</span>
+            {% endif %}
+        {% endif %}
+
+        <div class="otp-notice">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                <polyline points="22,6 12,13 2,6"/>
+            </svg>
+            <p>An OTP has been sent to your email. Share it with the delivery person to confirm delivery.</p>
+        </div>
+
+        <div class="actions">
+            <a href="{% url 'orders' %}" class="btn-primary-action">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                    <path d="M9 11l3 3L22 4"/>
+                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                </svg>
+                View my orders
+            </a>
+            <a href="{% url 'home' %}" class="btn-secondary-action">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                    <polyline points="9 22 9 12 15 12 15 22"/>
+                </svg>
+                Back to home
+            </a>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends "admin-panel/adminbase.html" %}
+{% block start %}
+<style>
+.page-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem; flex-wrap:wrap; gap:8px; }
+.page-title { font-size:15px; font-weight:600; color:#111; }
+.page-count { font-size:12px; color:#888; background:#f5f5f0; border:1px solid #e8e8e4; padding:4px 10px; border-radius:999px; }
+.filter-row { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:1rem; }
+.filter-btn {
+    font-size:12px; font-weight:500; padding:5px 12px;
+    border-radius:8px; border:1px solid #e8e8e4;
+    background:#fff; color:#666; text-decoration:none;
+    transition:all 0.15s;
+}
+.filter-btn:hover { background:#f5f5f0; color:#111; }
+.filter-btn.active { background:#111; color:#fff; border-color:#111; }
+.card-table { background:#fff; border:1px solid #e8e8e4; border-radius:12px; overflow:hidden; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+thead th { padding:10px 12px; background:#f5f5f0; font-size:11px; font-weight:600; color:#666; text-transform:uppercase; letter-spacing:0.05em; border-bottom:1px solid #e8e8e4; text-align:left; }
+tbody td { padding:10px 12px; border-bottom:1px solid #f1f1ed; color:#111; vertical-align:middle; }
+tbody tr:last-child td { border-bottom:none; }
+tbody tr:hover td { background:#fafaf8; }
+.badge { font-size:11px; font-weight:500; padding:3px 9px; border-radius:999px; display:inline-flex; align-items:center; }
+.b-success { background:#d1fae5; color:#065f46; }
+.b-danger  { background:#fef2f2; color:#b91c1c; }
+.b-warning { background:#fef3c7; color:#92400e; }
+.b-blue    { background:#dbeafe; color:#1e40af; }
+.b-gray    { background:#f5f5f0; color:#666; }
+.text-muted { color:#aaa; font-size:12px; }
+</style>
+ 
+<div class="page-header">
+    <div class="page-title">User Management</div>
+    <span class="page-count">{{ total_users }} users</span>
+</div>
+ 
+<div class="filter-row">
+    <a href="?role=all"      class="filter-btn {% if role == 'all' %}active{% endif %}">All</a>
+    <a href="?role=customer" class="filter-btn {% if role == 'customer' %}active{% endif %}">Customers</a>
+    <a href="?role=delivery" class="filter-btn {% if role == 'delivery' %}active{% endif %}">Delivery</a>
+</div>
+ 
+<div class="card-table">
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Address</th>
+                <th>Role</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td class="text-muted">{{ forloop.counter }}</td>
+                <td style="font-weight:500;">{{ user.username }}</td>
+                <td class="text-muted">{{ user.email }}</td>
+                <td>
+                    {% if user.profile %}{{ user.profile.phone }}
+                    {% elif user.deliveryboy %}{{ user.deliveryboy.phone }}
+                    {% else %}<span class="text-muted">—</span>{% endif %}
+                </td>
+                <td>
+                    {% if user.profile %}{{ user.profile.address }}
+                    {% else %}<span class="text-muted">—</span>{% endif %}
+                </td>
+                <td>
+                    {% if user.deliveryboy %}
+                        <span class="badge b-warning">Delivery</span>
+                    {% else %}
+                        <span class="badge b-blue">Customer</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if user.deliveryboy %}
+                        {% if user.deliveryboy.is_active %}
+                            <span class="badge b-success">Active</span>
+                        {% else %}
+                            <span class="badge b-danger">Inactive</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="text-muted">—</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" style="text-align:center;padding:2rem;color:#aaa;">No users found</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

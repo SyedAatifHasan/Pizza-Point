@@ -1,0 +1,308 @@
+{% extends base_template %}
+{% load static %}
+{% block title %}Notifications — Pizza Point{% endblock %}
+{% block start %}
+
+<style>
+    body{
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background: #f5f5f0;
+        color: #111;
+        padding-top: 50px;
+    }
+    /* ... all your existing styles unchanged ... */
+    .notif-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.25rem;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .notif-title { font-size: 17px; font-weight: 600; color: #111; }
+    .notif-actions { display: flex; gap: 8px; align-items: center; }
+    .btn-mark-all {
+        font-size: 12px; font-weight: 500; padding: 6px 14px;
+        border-radius: 7px; border: 1px solid #e8e8e4; background: #fff;
+        color: #111; cursor: pointer; text-decoration: none;
+        transition: background 0.15s; white-space: nowrap;
+    }
+    .btn-mark-all:hover { background: #f5f5f0; }
+    .btn-clear-all {
+        font-size: 12px; font-weight: 500; padding: 6px 14px;
+        border-radius: 7px; border: 1px solid #e8e8e4; background: #fff;
+        color: #b91c1c; cursor: pointer; text-decoration: none;
+        transition: background 0.15s; white-space: nowrap;
+    }
+    .btn-clear-all:hover { background: #fef2f2; }
+    .notif-tabs {
+        display: flex; gap: 4px; margin-bottom: 1rem;
+        border-bottom: 1px solid #e8e8e4; padding-bottom: 0;
+    }
+    .notif-tab {
+        font-size: 13px; font-weight: 500; color: #888;
+        padding: 7px 14px; border-radius: 7px 7px 0 0; cursor: pointer;
+        border: 1px solid transparent; border-bottom: none; background: none;
+        transition: color 0.15s, background 0.15s; position: relative;
+        top: 1px; text-decoration: none; display: inline-flex;
+        align-items: center; gap: 6px;
+    }
+    .notif-tab:hover { color: #111; }
+    .notif-tab.active { color: #111; background: #fff; border-color: #e8e8e4; }
+    .tab-count {
+        font-size: 10px; font-weight: 600; background: #111; color: #fff;
+        min-width: 16px; height: 16px; border-radius: 999px;
+        display: inline-flex; align-items: center; justify-content: center; padding: 0 4px;
+    }
+    .notif-tab:not(.active) .tab-count { background: #e8e8e4; color: #666; }
+    .notif-list { display: flex; flex-direction: column; gap: 6px; }
+    .notif-item {
+        background: #fff; border: 1px solid #e8e8e4; border-radius: 10px;
+        padding: 14px 16px; display: flex; align-items: flex-start; gap: 14px;
+        transition: background 0.15s, box-shadow 0.15s; position: relative;
+    }
+    .notif-item.unread { background: #fafaf8; border-color: #d4d4cc; }
+    .notif-item.unread::before {
+        content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+        width: 3px; background: #111; border-radius: 10px 0 0 10px;
+    }
+    .notif-item:hover { box-shadow: 0 4px 14px rgba(0,0,0,0.07); }
+    .notif-icon-wrap {
+        width: 40px; height: 40px; border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 18px; flex-shrink: 0;
+    }
+    .icon-order_placed { background: #d1fae5; }
+    .icon-delivered    { background: #dbeafe; }
+    .icon-info         { background: #f5f5f0; }
+    .icon-payment      { background: #fef3c7; }
+    .notif-pizza-img {
+        width: 40px; height: 40px; border-radius: 8px; object-fit: cover;
+        flex-shrink: 0; border: 1px solid #e8e8e4;
+    }
+    .notif-body { flex: 1; min-width: 0; }
+    .notif-top-row {
+        display: flex; align-items: flex-start;
+        justify-content: space-between; gap: 8px;
+    }
+    .notif-item-title { font-size: 14px; font-weight: 500; color: #111; margin-bottom: 3px; }
+    .notif-msg { font-size: 13px; color: #555; margin-bottom: 6px; line-height: 1.45; }
+    .notif-otp-chip {
+        display: inline-flex; align-items: center; gap: 6px; font-size: 12px;
+        font-weight: 600; background: #fef3c7; color: #92400e;
+        border: 1px solid #fde68a; padding: 4px 12px; border-radius: 7px;
+        margin-bottom: 6px; letter-spacing: 0.05em; font-family: 'Courier New', monospace;
+    }
+    .notif-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .notif-time { font-size: 11px; color: #bbb; }
+    .notif-type-badge { font-size: 10px; font-weight: 500; padding: 2px 8px; border-radius: 999px; }
+    .badge-order_placed { background: #d1fae5; color: #065f46; }
+    .badge-delivered    { background: #dbeafe; color: #1e3a8a; }
+    .badge-info         { background: #f5f5f0; color: #555; }
+    .badge-payment      { background: #fef3c7; color: #92400e; }
+    .notif-link {
+        font-size: 11px; color: #666; text-decoration: none;
+        padding: 2px 8px; border-radius: 5px; border: 1px solid #e8e8e4;
+        transition: background 0.15s;
+    }
+    .notif-link:hover { background: #f5f5f0; }
+    .notif-dismiss {
+        background: none; border: none; cursor: pointer; color: #ccc;
+        font-size: 16px; padding: 0; line-height: 1; flex-shrink: 0; transition: color 0.15s;
+    }
+    .notif-dismiss:hover { color: #999; }
+    .unread-dot {
+        width: 7px; height: 7px; border-radius: 50%;
+        background: #111; flex-shrink: 0; margin-top: 6px;
+    }
+    .notif-empty {
+        text-align: center; padding: 3.5rem 1rem; background: #fff;
+        border: 1px solid #e8e8e4; border-radius: 12px; color: #888;
+    }
+    .notif-empty-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+    .notif-empty-title { font-size: 15px; font-weight: 500; color: #444; margin-bottom: 6px; }
+    .notif-empty-sub { font-size: 13px; }
+    .notif-pagination { display: flex; justify-content: center; gap: 6px; margin-top: 1.25rem; }
+    .page-btn {
+        font-size: 12px; font-weight: 500; padding: 6px 12px; border-radius: 7px;
+        border: 1px solid #e8e8e4; background: #fff; color: #111;
+        cursor: pointer; text-decoration: none; transition: background 0.15s;
+    }
+    .page-btn:hover { background: #f5f5f0; }
+    .page-btn.active { background: #111; color: #fff; border-color: #111; }
+</style>
+
+<div class="notif-header">
+    <div class="notif-title">
+        Notifications
+        {% if unread_count %}
+        <span style="font-size:13px;font-weight:400;color:#888;margin-left:6px;">{{ unread_count }} unread</span>
+        {% endif %}
+    </div>
+    <div class="notif-actions">
+        {% if notifications %}
+        <a href="?mark_all_read=1" class="btn-mark-all">Mark all read</a>
+        <a href="?clear_all=1" class="btn-clear-all"
+           onclick="return confirm('Clear all notifications?')">Clear all</a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Role-aware tabs -->
+<div class="notif-tabs">
+    <a href="?" class="notif-tab {% if not active_tab or active_tab == 'all' %}active{% endif %}">
+        All
+        {% if unread_count %}<span class="tab-count">{{ unread_count }}</span>{% endif %}
+    </a>
+
+    {% if base_template == 'admin-panel/adminbase.html' %}
+        {# Admin: sees new orders placed, completed deliveries, and info #}
+        <a href="?tab=order_placed" class="notif-tab {% if active_tab == 'order_placed' %}active{% endif %}">
+            🍕 New Orders
+        </a>
+        <a href="?tab=delivered" class="notif-tab {% if active_tab == 'delivered' %}active{% endif %}">
+            ✅ Delivered
+        </a>
+    {% elif base_template == 'deliverybase.html' %}
+        <a href="?tab=info" class="notif-tab {% if active_tab == 'info' %}active{% endif %}">
+            🚴 Assigned
+        </a>
+    {% else %}
+        <a href="?tab=order_placed" class="notif-tab {% if active_tab == 'order_placed' %}active{% endif %}">
+            🍕 Orders
+        </a>
+        <a href="?tab=delivered" class="notif-tab {% if active_tab == 'delivered' %}active{% endif %}">
+            ✅ Delivered
+        </a>
+        <a href="?tab=info" class="notif-tab {% if active_tab == 'info' %}active{% endif %}">
+            🚴 Dispatched
+        </a>
+    {% endif %}
+</div>
+
+<div class="notif-list">
+    {% for notif in notifications %}
+    <div class="notif-item {% if not notif.is_read %}unread{% endif %}" id="notif-{{ notif.id }}">
+
+        {% if notif.image_url %}
+            <img src="{{ notif.image_url }}" alt="" class="notif-pizza-img" />
+        {% else %}
+            <div class="notif-icon-wrap icon-{{ notif.notif_type }}">
+                {% if notif.notif_type == 'order_placed' %}🍕
+                {% elif notif.notif_type == 'delivered' %}✅
+                {% elif notif.notif_type == 'payment' %}💳
+                {% else %}ℹ️{% endif %}
+            </div>
+        {% endif %}
+
+        <div class="notif-body">
+            <div class="notif-top-row">
+                <div>
+                    <div class="notif-item-title">{{ notif.title }}</div>
+                    <div class="notif-msg">{{ notif.message }}</div>
+
+                    {% if notif.otp %}
+                    <div class="notif-otp-chip">🔐 OTP: {{ notif.otp }}</div>
+                    {% endif %}
+
+                    <div class="notif-meta">
+                        <span class="notif-time">{{ notif.created_at|timesince }} ago</span>
+                        <span class="notif-type-badge badge-{{ notif.notif_type }}">
+                            {% if notif.notif_type == 'order_placed' %}Order placed
+                            {% elif notif.notif_type == 'delivered' %}Delivered
+                            {% elif notif.notif_type == 'payment' %}Payment
+                            {% else %}Info{% endif %}
+                        </span>
+                        {% if notif.link %}
+                        <a href="{{ notif.link }}" class="notif-link">View →</a>
+                        {% endif %}
+                    </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                    {% if not notif.is_read %}
+                    <div class="unread-dot"></div>
+                    {% endif %}
+                    <button class="notif-dismiss"
+                            onclick="dismissNotif({{ notif.id }}, this)"
+                            title="Dismiss">&#x2715;</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% empty %}
+    <div class="notif-empty">
+        <div class="notif-empty-icon">🔔</div>
+        <div class="notif-empty-title">No notifications</div>
+        <p class="notif-empty-sub">You're all caught up!</p>
+    </div>
+    {% endfor %}
+</div>
+
+{% if is_paginated %}
+<div class="notif-pagination">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}" class="page-btn">← Prev</a>
+    {% endif %}
+    {% for num in page_obj.paginator.page_range %}
+    <a href="?page={{ num }}" class="page-btn {% if page_obj.number == num %}active{% endif %}">{{ num }}</a>
+    {% endfor %}
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}" class="page-btn">Next →</a>
+    {% endif %}
+</div>
+{% endif %}
+
+<script>
+function getCookie(name) {
+    let v = null;
+    if (document.cookie) {
+        for (const c of document.cookie.split(';')) {
+            const t = c.trim();
+            if (t.startsWith(name + '=')) { v = decodeURIComponent(t.slice(name.length + 1)); break; }
+        }
+    }
+    return v;
+}
+
+function dismissNotif(id, btn) {
+    const row = document.getElementById('notif-' + id);
+    row.style.opacity = '0.4';
+    row.style.pointerEvents = 'none';
+
+    fetch('/notifications/dismiss/' + id + '/', {
+        method: 'POST',
+        headers: { 'X-CSRFToken': getCookie('csrftoken'), 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            row.style.transition = 'all 0.25s';
+            row.style.height = row.offsetHeight + 'px';
+            requestAnimationFrame(() => {
+                row.style.height = '0';
+                row.style.marginBottom = '0';
+                row.style.padding = '0';
+                row.style.overflow = 'hidden';
+                row.style.opacity = '0';
+                setTimeout(() => row.remove(), 260);
+            });
+        } else {
+            row.style.opacity = '1';
+            row.style.pointerEvents = '';
+        }
+    })
+    .catch(() => {
+        row.style.opacity = '1';
+        row.style.pointerEvents = '';
+    });
+}
+
+// Mark all as read silently on page visit
+fetch('/notifications/mark-read/', {
+    method: 'POST',
+    headers: { 'X-CSRFToken': getCookie('csrftoken'), 'X-Requested-With': 'XMLHttpRequest' }
+}).catch(() => {});
+</script>
+
+{% endblock %}

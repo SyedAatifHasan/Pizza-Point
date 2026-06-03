@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Payment Failed{% endblock %}
+{% block start %}
+
+<style>
+    .pay-wrap { max-width: 520px; margin: 0 auto; }
+
+    .card-clean {
+        background: #fff;
+        border: 1px solid #e8e8e4;
+        border-radius: 14px;
+        padding: 2rem;
+        text-align: center;
+    }
+
+    .icon {
+        font-size: 3.5rem;
+        margin-bottom: 10px;
+    }
+
+    .title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #b91c1c;
+        margin-bottom: 6px;
+    }
+
+    .subtitle {
+        font-size: 13px;
+        color: #888;
+        margin-bottom: 1.2rem;
+    }
+
+    .alert {
+        padding: 10px 12px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        margin-bottom: 1rem;
+        background: #fef2f2;
+        color: #b91c1c;
+        border: 1px solid #fecaca;
+    }
+
+    .btn-group {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        margin-top: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-outline {
+        border: 1px solid #ccc;
+        background: #fff;
+        padding: 9px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        text-decoration: none;
+        color: #333;
+        transition: 0.2s;
+    }
+
+    .btn-outline:hover {
+        background: #f5f5f0;
+    }
+
+    .btn-primary {
+        background: #111;
+        color: #fff;
+        padding: 9px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        text-decoration: none;
+        transition: 0.2s;
+    }
+
+    .btn-primary:hover {
+        background: #333;
+    }
+</style>
+
+<div class="pay-wrap py-5">
+    <div class="card-clean">
+
+        <div class="icon">❌</div>
+
+        <div class="title">Payment Failed</div>
+        <div class="subtitle">We couldn’t process your payment. Please try again.</div>
+
+        {% for message in messages %}
+            <div class="alert">{{ message }}</div>
+        {% endfor %}
+
+        <div class="btn-group">
+            <a href="{% url 'cart' %}" class="btn-outline">← Back to Cart</a>
+            <a href="{% url 'home' %}" class="btn-primary">Go to Home</a>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

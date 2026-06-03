@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Complete Sign Up{% endblock %}
+
+{% block start %}
+<style>
+    .field-input {
+        width: 100%;
+        padding: 9px 12px;
+        border: 1px solid #e8e8e4;
+        border-radius: 8px;
+        font-size: 13px;
+        outline: none;
+        transition: border 0.15s;
+        background: #fff;
+        color: #111;
+        box-sizing: border-box;
+    }
+    .field-input:focus { border-color: #111; }
+    .field-input.has-error { border-color: #fca5a5; }
+    .field-input.has-error:focus { border-color: #b91c1c; }
+</style>
+
+<div style="max-width:420px; margin:4rem auto; background:#fff; border:1px solid #e8e8e4; border-radius:12px; padding:2rem;">
+    <div style="text-align:center; margin-bottom:1.5rem;">
+        <div style="font-size:2rem; margin-bottom:0.5rem;">🍕</div>
+        <h2 style="font-size:1.3rem; font-weight:600; margin-bottom:0.25rem;">Complete Your Sign Up</h2>
+        <p style="font-size:13px; color:#888;">Almost there! Just confirm your details below.</p>
+    </div>
+
+    <form method="post" action="{% url 'socialaccount_signup' %}">
+        {% csrf_token %}
+
+        {% if form.errors %}
+        <div style="background:#fef2f2; color:#b91c1c; border:1px solid #fecaca; border-radius:8px; padding:10px 14px; font-size:12px; margin-bottom:1rem;">
+            Please fix the errors below.
+        </div>
+        {% endif %}
+
+        <!-- Username -->
+        <div style="margin-bottom:1rem;">
+            <label style="display:block; font-size:12px; font-weight:500; color:#444; margin-bottom:5px;">
+                Username
+            </label>
+            <input
+                type="text"
+                name="username"
+                value="{{ form.username.value|default:'' }}"
+                placeholder="Choose a username"
+                class="field-input {% if form.username.errors %}has-error{% endif %}"
+            >
+            {% if form.username.errors %}
+            <p style="font-size:11px; color:#b91c1c; margin-top:4px;">{{ form.username.errors|join:", " }}</p>
+            {% endif %}
+        </div>
+
+        <!-- Email -->
+        <div style="margin-bottom:1rem;">
+            <label style="display:block; font-size:12px; font-weight:500; color:#444; margin-bottom:5px;">
+                Email
+            </label>
+            <input
+                type="email"
+                name="email"
+                value="{{ form.email.value|default:'' }}"
+                placeholder="your@email.com"
+                class="field-input {% if form.email.errors %}has-error{% endif %}"
+            >
+            {% if form.email.errors %}
+            <p style="font-size:11px; color:#b91c1c; margin-top:4px;">{{ form.email.errors|join:", " }}</p>
+            {% endif %}
+        </div>
+
+        <button type="submit"
+            style="width:100%; padding:10px 16px; background:#111; color:#fff; border:none;
+                   border-radius:8px; font-size:13px; font-weight:500; cursor:pointer;
+                   transition:opacity 0.15s; margin-top:0.5rem;"
+            onmouseover="this.style.opacity='0.85'"
+            onmouseout="this.style.opacity='1'">
+            Create Account
+        </button>
+    </form>
+
+    <div style="margin-top:1.25rem; font-size:12px; color:#888; text-align:center;">
+        Already have an account?
+        <a href="{% url 'login' %}" style="color:#111; font-weight:500; text-decoration:none;">Sign in</a>
+    </div>
+</div>
+{% endblock %}

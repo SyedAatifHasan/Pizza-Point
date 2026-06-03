@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}My Orders — Pizza Order{% endblock %}
+{% block start %}
+
+<style>
+    .profile-wrap { max-width: 640px; margin: 0 auto; }
+    .page-title { font-size: 18px; font-weight: 500; color: #111; margin-bottom: 1.25rem; }
+
+    .order-list { display: flex; flex-direction: column; gap: 10px; }
+    .order-card {
+        background: #fff;
+        border: 1px solid #e8e8e4;
+        border-radius: 12px;
+        padding: 1rem 1.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+    .order-uid { font-size: 13px; font-weight: 500; color: #111; }
+    .order-uid span { font-weight: 400; color: #888; font-size: 12px; margin-left: 6px; }
+
+    .otp-pill {
+        font-size: 12px;
+        font-weight: 600;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: #fef3c7;
+        color: #92400e;
+        border: 1px solid #fde68a;
+        letter-spacing: 0.05em;
+    }
+    .delivered-pill {
+        font-size: 12px;
+        font-weight: 500;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: #d1fae5;
+        color: #065f46;
+        border: 1px solid #6ee7b7;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        background: #fff;
+        border: 1px solid #e8e8e4;
+        border-radius: 12px;
+        color: #888;
+    }
+    .empty-title { font-size: 15px; font-weight: 500; color: #444; margin-bottom: 6px; }
+    .btn-shop {
+        display: inline-block;
+        margin-top: 0.75rem;
+        padding: 8px 18px;
+        font-size: 13px;
+        font-weight: 500;
+        background: #111;
+        color: #fff;
+        border-radius: 7px;
+        text-decoration: none;
+        transition: opacity 0.15s;
+    }
+    .btn-shop:hover { opacity: 0.85; }
+</style>
+
+<div class="profile-wrap">
+    <p class="page-title">Your orders</p>
+
+    {% if orders %}
+    <div class="order-list">
+        {% for order in orders %}
+        <div class="order-card">
+            <div class="order-uid">
+                Order
+                <span>#{{ order.uid|truncatechars:12 }}</span>
+            </div>
+            {% if not order.otp_verified %}
+                <span class="otp-pill">OTP: {{ order.otp }}</span>
+            {% else %}
+                <span class="delivered-pill">Delivered</span>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="empty-state">
+        <div style="font-size:2.5rem;margin-bottom:0.75rem">🧾</div>
+        <div class="empty-title">No orders yet</div>
+        <p style="font-size:13px">You haven't placed any orders yet.</p>
+        <a href="/" class="btn-shop">Browse pizzas</a>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

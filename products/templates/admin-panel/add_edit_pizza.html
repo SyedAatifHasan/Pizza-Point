@@ -1,0 +1,94 @@
+{% extends "admin-panel/adminbase.html" %}
+{% block start %}
+<style>
+.ap-wrap { max-width: 520px; margin: 2rem auto; }
+.ap-card { background:#fff; border:1px solid #e8e8e4; border-radius:14px; padding:1.75rem; }
+.ap-title { font-size:15px; font-weight:600; color:#111; margin-bottom:1.25rem; padding-bottom:0.75rem; border-bottom:1px solid #e8e8e4; }
+.form-group { margin-bottom:12px; }
+.label-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; }
+.form-label { display:block; font-size:12px; font-weight:500; color:#666; text-transform:uppercase; letter-spacing:0.04em; }
+.form-control,
+select,
+input[type="file"] {
+    width:100%; padding:8px 10px; font-size:13px;
+    border-radius:10px; border:1px solid #e8e8e4;
+    background:#fff; font-family:inherit; color:#111;
+    transition:border-color 0.15s;
+}
+.form-control:focus, select:focus { border-color:#bbb; outline:none; box-shadow:0 0 0 3px rgba(0,0,0,0.04); }
+input[type="file"] { padding:6px 10px; color:#666; cursor:pointer; }
+.img-preview { margin-top:8px; }
+.img-preview img { height:72px; border-radius:8px; border:1px solid #e8e8e4; object-fit:cover; }
+.helper { font-size:11px; color:#888; margin-top:4px; }
+.mini-btn {
+    font-size:11px; padding:3px 9px; border-radius:6px;
+    border:1px solid #e8e8e4; background:#fff;
+    text-decoration:none; color:#444; transition:background 0.15s;
+}
+.mini-btn:hover { background:#f5f5f0; }
+.btn-row { display:flex; gap:8px; margin-top:1rem; }
+.btn-primary { flex:1; background:#111; color:#fff; padding:9px 14px; font-size:13px; font-weight:500; border-radius:10px; border:none; cursor:pointer; font-family:inherit; transition:opacity 0.15s; }
+.btn-primary:hover { opacity:0.82; }
+.btn-outline { padding:9px 14px; font-size:13px; font-weight:500; border-radius:10px; border:1px solid #e8e8e4; background:#fff; color:#444; text-decoration:none; display:inline-flex; align-items:center; transition:background 0.15s; }
+.btn-outline:hover { background:#f5f5f0; }
+.alert { padding:10px 12px; border-radius:8px; font-size:13px; margin-bottom:12px; }
+.alert-success { background:#d1fae5; color:#065f46; border:1px solid #6ee7b7; }
+.alert-danger, .alert-error { background:#fef2f2; color:#b91c1c; border:1px solid #fecaca; }
+</style>
+ 
+<div class="ap-wrap">
+    <div class="ap-card">
+        <div class="ap-title">{{ action }} Pizza</div>
+ 
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+ 
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+ 
+            <div class="form-group">
+                <div class="label-row">
+                    <label class="form-label">Category</label>
+                    <a href="{% url 'manage_category' %}" class="mini-btn">+ Add</a>
+                </div>
+                {{ form.category }}
+            </div>
+            <div class="form-group">
+                <label class="form-label">Pizza Name</label>
+                {{ form.pizza_name }}
+            </div>
+            <div class="form-group">
+                <label class="form-label">Description</label>
+                {{ form.description }}
+            </div>
+            <div class="form-group">
+                <label class="form-label">Price (Rs.)</label>
+                {{ form.price }}
+            </div>
+            <div class="form-group">
+                <label class="form-label">Image</label>
+                {{ form.images }}
+                {% if form.instance.images %}
+                <div class="img-preview">
+                    <img src="{{ form.instance.images.url }}">
+                </div>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <div class="label-row">
+                    <label class="form-label">Discount</label>
+                    <a href="{% url 'manage_discounts' %}" class="mini-btn">+ Add</a>
+                </div>
+                {{ form.discount }}
+                <div class="helper">Optional — leave blank for no discount</div>
+            </div>
+ 
+            <div class="btn-row">
+                <button type="submit" class="btn-primary">{{ action }} Pizza</button>
+                <a href="{% url 'manage_products' %}" class="btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

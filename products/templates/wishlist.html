@@ -1,0 +1,299 @@
+{% extends 'base.html' %}
+{% block title %}My Wishlist — Pizza Order{% endblock %}
+{% block start %}
+
+<style>
+    /* =========================
+   Wishlist Page UI
+========================= */
+
+.wishlist-wrap{
+    max-width:780px;
+    margin:0 auto;
+    padding:1.6rem 1rem 3rem;
+}
+
+.page-title{
+    font-size:24px;
+    font-weight:700;
+    color:#111;
+    margin-bottom:1.4rem;
+    letter-spacing:-0.3px;
+}
+
+.wishlist-meta{
+    font-size:13px;
+    color:#8b8b8b;
+    margin-bottom:1rem;
+}
+
+.wishlist-card,
+.empty{
+    background:#fff;
+    border:1px solid #ecece7;
+    border-radius:18px;
+    overflow:hidden;
+    margin-bottom:16px;
+    box-shadow:
+        0 1px 2px rgba(0,0,0,0.02),
+        0 6px 18px rgba(0,0,0,0.03);
+}
+
+.wishlist-header{
+    padding:14px 18px;
+    background:#fcfcfa;
+    border-bottom:1px solid #f1f1ed;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.wishlist-date{
+    font-size:12px;
+    color:#999;
+}
+
+.wishlist-item{
+    padding:16px 18px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+}
+
+.wishlist-item img{
+    width:72px;
+    height:60px;
+    object-fit:cover;
+    border-radius:12px;
+    border:1px solid #efefef;
+    flex-shrink:0;
+}
+
+.item-img-placeholder{
+    width:72px;
+    height:60px;
+    border-radius:12px;
+    background:#f5f5f2;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:24px;
+    flex-shrink:0;
+}
+
+.item-info{
+    flex:1;
+    min-width:0;
+}
+
+.item-name{
+    font-size:15px;
+    font-weight:600;
+    color:#111;
+    margin-bottom:4px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+.item-category{
+    font-size:12px;
+    color:#8d8d8d;
+}
+
+.price-row{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    margin-top:4px;
+}
+
+.price-discounted{
+    font-size:15px;
+    font-weight:700;
+    color:#0f6e56;
+}
+
+.price-original{
+    font-size:12px;
+    color:#b1b1b1;
+    text-decoration:line-through;
+}
+
+.discount-badge{
+    font-size:10px;
+    font-weight:600;
+    background:#fef3c7;
+    color:#92400e;
+    padding:3px 7px;
+    border-radius:999px;
+}
+
+.wishlist-footer{
+    padding:14px 18px;
+    background:#fcfcfa;
+    border-top:1px solid #f1f1ed;
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+}
+
+.btn-cart,
+.btn-shop{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    padding:10px 18px;
+    background:#111;
+    color:#fff;
+    border:none;
+    border-radius:10px;
+    font-size:13px;
+    font-weight:600;
+    text-decoration:none;
+    transition:0.2s ease;
+}
+
+.btn-cart:hover,
+.btn-shop:hover{
+    opacity:0.88;
+    transform:translateY(-1px);
+}
+
+.btn-remove{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    padding:10px 16px;
+    border-radius:10px;
+    font-size:13px;
+    font-weight:500;
+    text-decoration:none;
+    background:#fff;
+    border:1px solid #f3d0cc;
+    color:#c0392b;
+    transition:0.2s ease;
+}
+
+.btn-remove:hover{
+    background:#fff5f4;
+}
+
+.empty{
+    text-align:center;
+    padding:4.5rem 1.5rem;
+}
+
+.empty-icon{
+    margin-bottom:12px;
+    color:#888;
+}
+
+.empty-title{
+    font-size:18px;
+    font-weight:700;
+    color:#111;
+    margin-bottom:6px;
+}
+
+.empty-sub{
+    font-size:13px;
+    color:#8d8d8d;
+    max-width:320px;
+    margin:0 auto;
+}
+
+@media (max-width:640px){
+
+    .page-title{
+        font-size:21px;
+    }
+
+    .wishlist-item,
+    .wishlist-header,
+    .wishlist-footer{
+        padding-left:14px;
+        padding-right:14px;
+    }
+
+    .wishlist-item img{
+        width:65px;
+        height:55px;
+    }
+
+    .wishlist-footer{
+        flex-direction:column;
+    }
+
+    .btn-cart,
+    .btn-remove,
+    .btn-shop{
+        width:100%;
+    }
+}
+</style>
+
+<div class="wishlist-wrap">
+
+    <div class="page-title">Your Wishlist</div>
+
+    {% if wishlist_items %}
+        <div class="wishlist-meta">{{ wishlist_items|length }} item{{ wishlist_items|length|pluralize }} saved</div>
+
+        {% for item in wishlist_items %}
+        <div class="wishlist-card">
+
+            <div class="wishlist-header">
+                <span style="font-size:12px; color:#888;">{{ item.pizza.category.category_name }}</span>
+                <span class="wishlist-date">Added {{ item.added_at|date:"d M Y" }}</span>
+            </div>
+
+            <div class="wishlist-item">
+                {% if item.pizza.images %}
+                    <img src="{{ item.pizza.images.url }}" alt="{{ item.pizza.pizza_name }}">
+                {% else %}
+                    <div class="item-img-placeholder">🍕</div>
+                {% endif %}
+
+                <div class="item-info">
+                    <div class="item-name">{{ item.pizza.pizza_name }}</div>
+
+                    <div class="price-row">
+                        <span class="price-discounted">Rs. {{ item.pizza.get_discounted_price }}</span>
+                        {% if item.pizza.discount and item.pizza.discount.active %}
+                            <span class="price-original">Rs. {{ item.pizza.price }}</span>
+                            <span class="discount-badge">-{{ item.pizza.discount.percentage }}%</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="wishlist-footer">
+                <a href="{% url 'toggle_wishlist' item.pizza.uid %}" class="btn-remove">
+                    🗑 Remove
+                </a>
+                <a href="{% url 'move_to_cart' item.pizza.uid %}" class="btn-cart">
+                    🛒 Move to Cart
+                </a>
+            </div>
+
+        </div>
+        {% endfor %}
+
+    {% else %}
+        <div class="empty">
+            <div class="empty-icon"><svg xmlns="http://www.w3.org/2000/svg" width="50" height="50"
+                    fill="currentColor" class="bi bi-bag-heart-fill" viewBox="0 0 16 16">
+                    <path
+                        d="M11.5 4v-.5a3.5 3.5 0 1 0-7 0V4H1v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4zM8 1a2.5 2.5 0 0 1 2.5 2.5V4h-5v-.5A2.5 2.5 0 0 1 8 1m0 6.993c1.664-1.711 5.825 1.283 0 5.132-5.825-3.85-1.664-6.843 0-5.132" />
+                </svg></div>
+            <div class="empty-title">Your wishlist is empty</div>
+            <p class="empty-sub">Save your favourite pizzas here and order them later.</p>
+            <a href="/" class="btn-shop">Browse Pizzas</a>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

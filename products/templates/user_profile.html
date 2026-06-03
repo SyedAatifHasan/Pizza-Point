@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+{% block title %}My Profile — Pizza Order{% endblock %}
+{% block start %}
+
+<style>
+    .profile-wrap{
+        max-width:780px;
+        margin:0 auto;
+        padding:1.6rem 1rem 3rem;
+    }
+    .page-title{
+        font-size:24px;
+        font-weight:700;
+        color:#111;
+        margin-bottom:1.4rem;
+        letter-spacing:-0.3px;
+    }
+    .profile-card{
+        background:#fff;
+        border:1px solid #ecece7;
+        border-radius:18px;
+        padding:1.8rem 2rem;
+        box-shadow:
+            0 1px 2px rgba(0,0,0,0.02),
+            0 6px 18px rgba(0,0,0,0.03);
+    }
+
+    /* Avatar */
+    .avatar-row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 1.75rem;
+        padding-bottom: 1.25rem;
+        border-bottom: 1px solid #e8e8e4;
+    }
+    .avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: #f5f5f0;
+        border: 1px solid #e8e8e4;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        font-weight: 500;
+        color: #111;
+        flex-shrink: 0;
+        text-transform: uppercase;
+    }
+    .avatar-info { min-width: 0; }
+    .avatar-name {
+        font-size: 15px;
+        font-weight: 500;
+        color: #111;
+    }
+    .avatar-sub {
+        font-size: 12px;
+        color: #888;
+        margin-top: 2px;
+    }
+
+    /* Fields */
+    .field { margin-bottom: 1rem; }
+    .field label {
+        display: block;
+        font-size: 11px;
+        font-weight: 500;
+        color: #888;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 6px;
+    }
+    .input-wrap { position: relative; }
+    .input-wrap svg {
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 15px;
+        height: 15px;
+        stroke: #bbb;
+        pointer-events: none;
+    }
+    .input-wrap.textarea-wrap svg {
+        top: 14px;
+        transform: none;
+    }
+    .field input,
+    .field textarea{
+        width:100%;
+        padding:11px 12px 11px 38px;
+        font-size:14px;
+        border:1px solid #e4e4df;
+        border-radius:12px;
+        background:#fff;
+        color:#111;
+        outline:none;
+        font-family:inherit;
+        transition:0.15s ease;
+    }
+
+    .field input:focus,
+    .field textarea:focus{
+        border-color:#bbb;
+        box-shadow:0 0 0 3px rgba(0,0,0,0.03);
+    }
+    .field input:disabled {
+        background: #f5f5f0;
+        color: #888;
+        cursor: not-allowed;
+    }
+    .field textarea {
+        resize: vertical;
+        min-height: 80px;
+        padding-top: 9px;
+    }
+
+    .btn-save{
+        width:100%;
+        margin-top:0.7rem;
+        padding:12px 18px;
+        font-size:14px;
+        font-weight:600;
+        background:#111;
+        color:#fff;
+        border:none;
+        border-radius:12px;
+        cursor:pointer;
+        transition:0.2s ease;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        gap:8px;
+    }
+
+    .btn-save:hover{
+        opacity:0.88;
+        transform:translateY(-1px);
+    }
+    .btn-save svg { width: 15px; height: 15px; stroke: #fff; }
+
+    .alert {
+        padding: 10px 12px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        margin-bottom: 1rem;
+    }
+    .alert-success { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+    .alert-error   { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+</style>
+
+<div class="profile-wrap">
+    <p class="page-title">My profile</p>
+
+    <div class="profile-card">
+
+        <div class="avatar-row">
+            <div class="avatar">{{ request.user.username|first }}</div>
+            <div class="avatar-info">
+                <div class="avatar-name">{{ request.user.username }}</div>
+                <div class="avatar-sub">Member since {{ request.user.date_joined|date:"M Y" }}</div>
+            </div>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="field">
+                <label>Username</label>
+                <div class="input-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8">
+                        <circle cx="12" cy="8" r="4"/>
+                        <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+                    </svg>
+                    <input type="text" value="{{ request.user.username }}" disabled />
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="email">Email</label>
+                <div class="input-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8">
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                        <polyline points="22,6 12,13 2,6"/>
+                    </svg>
+                    <input type="email" id="email" name="email" value="{{ profile.email }}" placeholder="Your email" />
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="phone">Phone</label>
+                <div class="input-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.27h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.91a16 16 0 0 0 6.16 6.16l.91-.91a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                    </svg>
+                    <input type="text" id="phone" name="phone" value="{{ profile.phone }}" placeholder="Your phone number" />
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="address">Address</label>
+                <div class="input-wrap textarea-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8">
+                        <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0z"/>
+                        <circle cx="12" cy="10" r="3"/>
+                    </svg>
+                    <textarea id="address" name="address" placeholder="Your delivery address">{{ profile.address }}</textarea>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-save">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                    <polyline points="17 21 17 13 7 13 7 21"/>
+                    <polyline points="7 3 7 8 15 8"/>
+                </svg>
+                Save changes
+            </button>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

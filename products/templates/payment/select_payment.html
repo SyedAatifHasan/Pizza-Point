@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Payment — Pizza Order{% endblock %}
+{% block start %}
+
+<style>
+    .pay-wrap { max-width: 560px; margin: 0 auto; }
+    .page-title { font-size: 18px; font-weight: 500; color: #111; margin-bottom: 1.25rem; }
+
+    /* Summary card */
+    .summary-card {
+        background: #fff;
+        border: 1px solid #e8e8e4;
+        border-radius: 12px;
+        overflow: hidden;
+        margin-bottom: 1rem;
+    }
+    .summary-header {
+        padding: 0.875rem 1.25rem;
+        border-bottom: 1px solid #e8e8e4;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .summary-label { font-size: 13px; font-weight: 500; color: #111; }
+    .summary-count { font-size: 12px; color: #888; }
+
+    .summary-items { padding: 0.75rem 1.25rem; display: flex; flex-direction: column; gap: 8px; }
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 13px;
+    }
+    .summary-item-name { color: #111; }
+    .summary-item-qty { color: #888; font-size: 12px; margin-left: 6px; }
+    .summary-item-price { font-weight: 500; color: #111; }
+
+    .summary-footer {
+        padding: 0.75rem 1.25rem;
+        border-top: 1px solid #e8e8e4;
+        background: #fafaf8;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .summary-footer-label { font-size: 13px; color: #888; }
+    .summary-footer-total { font-size: 15px; font-weight: 500; color: #0f6e56; }
+
+    /* Payment methods */
+    .pay-title { font-size: 13px; font-weight: 500; color: #888; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .pay-options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1.25rem; }
+
+    .pay-btn {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 0.875rem 1.25rem;
+        background: #fff;
+        border: 1px solid #e8e8e4;
+        border-radius: 12px;
+        cursor: pointer;
+        text-decoration: none;
+        transition: border-color 0.15s, background 0.15s;
+        width: 100%;
+        font-family: inherit;
+        text-align: left;
+    }
+    .pay-btn:hover { border-color: #aaa; background: #fafaf8; }
+
+    .pay-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 9px;
+        border: 1px solid #e8e8e4;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 18px;
+        background: #f5f5f0;
+    }
+    .pay-icon img { height: 26px; width: auto; object-fit: contain; }
+
+    .pay-info { flex: 1; min-width: 0; }
+    .pay-name { font-size: 14px; font-weight: 500; color: #111; }
+    .pay-sub { font-size: 12px; color: #888; margin-top: 2px; }
+
+    .pay-arrow {
+        width: 20px;
+        height: 20px;
+        stroke: #bbb;
+        flex-shrink: 0;
+    }
+
+    /* COD specific */
+    .pay-btn.cod { border-color: #e8e8e4; }
+    .pay-btn.cod:hover { border-color: #888; }
+
+    /* eSewa */
+    .pay-btn.esewa:hover { border-color: #00a651; background: #f0faf4; }
+    .pay-btn.esewa:hover .pay-arrow { stroke: #00a651; }
+
+    /* Khalti */
+    .pay-btn.khalti:hover { border-color: #5C2D91; background: #f8f4fd; }
+    .pay-btn.khalti:hover .pay-arrow { stroke: #5C2D91; }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        color: #888;
+        text-decoration: none;
+        transition: color 0.15s;
+    }
+    .back-link:hover { color: #111; }
+    .back-link svg { width: 14px; height: 14px; stroke: currentColor; }
+
+    .alert {
+        padding: 10px 12px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        margin-bottom: 1rem;
+    }
+    .alert-error   { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .alert-success { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+    .alert-warning { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+</style>
+
+<div class="pay-wrap">
+    <p class="page-title">Select payment method</p>
+
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Order summary -->
+    <div class="summary-card">
+        <div class="summary-header">
+            <span class="summary-label">Order summary</span>
+            <span class="summary-count">{{ cart_items.count }} item(s)</span>
+        </div>
+        <div class="summary-items">
+            {% for item in cart_items %}
+            <div class="summary-item">
+                <span>
+                    <span class="summary-item-name">{{ item.pizza.pizza_name }}</span>
+                    <span class="summary-item-qty">× {{ item.quantity }}</span>
+                </span>
+                <span class="summary-item-price">Rs. {{ item.get_discounted_total }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="summary-footer">
+            <span class="summary-footer-label">Total</span>
+            <span class="summary-footer-total">Rs. {{ total }}</span>
+        </div>
+    </div>
+
+    <!-- Payment options -->
+    <p class="pay-title">Pay with</p>
+    <div class="pay-options">
+
+        <!-- COD -->
+        <form method="POST" action="{% url 'cod_place_order' cart.uid %}">
+            {% csrf_token %}
+            <button type="submit" class="pay-btn cod">
+                <div class="pay-icon">💵</div>
+                <div class="pay-info">
+                    <div class="pay-name">Cash on delivery</div>
+                    <div class="pay-sub">Pay when your order arrives</div>
+                </div>
+                <svg class="pay-arrow" viewBox="0 0 24 24" fill="none" stroke-width="2">
+                    <polyline points="9 18 15 12 9 6"/>
+                </svg>
+            </button>
+        </form>
+
+        <!-- eSewa -->
+        <a href="{% url 'esewa_initiate' cart.uid %}" class="pay-btn esewa">
+            <div class="pay-icon" style="background:#f0faf4;border-color:#c3e6cb;">
+                <img src="{% static 'payment/esewa.png' %}" alt="eSewa" />
+            </div>
+            <div class="pay-info">
+                <div class="pay-name">Pay with eSewa</div>
+                <div class="pay-sub">Fast &amp; secure Nepali digital payment</div>
+            </div>
+            <svg class="pay-arrow" viewBox="0 0 24 24" fill="none" stroke-width="2">
+                <polyline points="9 18 15 12 9 6"/>
+            </svg>
+        </a>
+
+        <!-- Khalti -->
+        <a href="{% url 'khalti_initiate' cart.uid %}" class="pay-btn khalti">
+            <div class="pay-icon" style="background:#f8f4fd;border-color:#d8c8f0;">
+                <img src="{% static 'payment/khalti.png' %}" alt="Khalti" />
+            </div>
+            <div class="pay-info">
+                <div class="pay-name">Pay with Khalti</div>
+                <div class="pay-sub">Nepal's most trusted digital wallet</div>
+            </div>
+            <svg class="pay-arrow" viewBox="0 0 24 24" fill="none" stroke-width="2">
+                <polyline points="9 18 15 12 9 6"/>
+            </svg>
+        </a>
+
+    </div>
+
+    <a href="{% url 'cart' %}" class="back-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        Back to cart
+    </a>
+</div>
+
+{% endblock %}

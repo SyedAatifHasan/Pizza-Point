@@ -1,0 +1,75 @@
+{% extends "admin-panel/adminbase.html" %}
+{% block start %}
+<style>
+.page-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem; flex-wrap:wrap; gap:8px; }
+.page-title { font-size:15px; font-weight:600; color:#111; }
+.btn-add { background:#111; color:#fff; padding:7px 14px; font-size:13px; font-weight:500; border-radius:9px; text-decoration:none; transition:opacity 0.15s; display:inline-flex; align-items:center; gap:5px; }
+.btn-add:hover { opacity:0.82; }
+.card-table { background:#fff; border:1px solid #e8e8e4; border-radius:12px; overflow:hidden; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+thead th { padding:10px 12px; background:#f5f5f0; font-size:11px; font-weight:600; color:#666; text-transform:uppercase; letter-spacing:0.05em; border-bottom:1px solid #e8e8e4; text-align:left; }
+tbody td { padding:10px 12px; border-bottom:1px solid #f1f1ed; color:#111; vertical-align:middle; }
+tbody tr:last-child td { border-bottom:none; }
+tbody tr:hover td { background:#fafaf8; }
+.pizza-img { width:52px; height:52px; border-radius:8px; object-fit:cover; border:1px solid #e8e8e4; }
+.badge { font-size:11px; font-weight:500; padding:3px 9px; border-radius:999px; }
+.b-success { background:#d1fae5; color:#065f46; }
+.b-gray    { background:#f5f5f0; color:#666; }
+.action-group { display:flex; gap:6px; }
+.mini-btn { font-size:12px; font-weight:500; padding:5px 10px; border-radius:7px; border:1px solid #e8e8e4; background:#fff; text-decoration:none; color:#444; transition:background 0.15s; white-space:nowrap; }
+.mini-btn:hover { background:#f5f5f0; }
+.mini-btn.danger { border-color:#fca5a5; color:#b91c1c; }
+.mini-btn.danger:hover { background:#fef2f2; }
+.mini-btn.success { border-color:#6ee7b7; color:#065f46; }
+.mini-btn.success:hover { background:#d1fae5; }
+</style>
+ 
+<div class="page-header">
+    <div class="page-title">Manage Products</div>
+    <a href="{% url 'add_pizza' %}" class="btn-add">+ Add Pizza</a>
+</div>
+ 
+<div class="card-table">
+    <table>
+        <thead>
+            <tr>
+                <th>Image</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in pizzas %}
+            <tr>
+                <td><img src="{{ p.images.url }}" class="pizza-img" alt="{{ p.pizza_name }}"></td>
+                <td style="font-weight:500;">{{ p.pizza_name }}</td>
+                <td style="color:#666;">{{ p.category.category_name }}</td>
+                <td style="font-family:monospace;">Rs. {{ p.price }}</td>
+                <td>
+                    {% if p.active %}
+                        <span class="badge b-success">Active</span>
+                    {% else %}
+                        <span class="badge b-gray">Inactive</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="action-group">
+                        <a href="{% url 'edit_pizza' p.uid %}" class="mini-btn">Edit</a>
+                        {% if p.active %}
+                            <a href="{% url 'toggle_pizza_status' p.uid %}" class="mini-btn danger">Deactivate</a>
+                        {% else %}
+                            <a href="{% url 'toggle_pizza_status' p.uid %}" class="mini-btn success">Activate</a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" style="text-align:center;padding:2rem;color:#aaa;">No products yet</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

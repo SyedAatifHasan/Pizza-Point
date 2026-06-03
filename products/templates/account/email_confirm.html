@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Confirm Email{% endblock %}
+
+{% block start %}
+<div style="max-width:420px; margin:4rem auto; background:#fff; border:1px solid #e8e8e4; border-radius:12px; padding:2rem; text-align:center;">
+    <div style="font-size:2rem; margin-bottom:1rem;">📧</div>
+    <h2 style="font-size:1.3rem; font-weight:600; margin-bottom:0.5rem;">Confirm Your Email</h2>
+
+    {% if confirmation %}
+    <p style="font-size:13px; color:#666; margin-bottom:1.5rem;">
+        Please confirm that <strong>{{ confirmation.email_address.email }}</strong> is your email address.
+    </p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit"
+            style="width:100%; padding:10px 16px; background:#111; color:#fff; border:none;
+                   border-radius:8px; font-size:13px; font-weight:500; cursor:pointer;"
+            onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">
+            Confirm Email
+        </button>
+    </form>
+    {% else %}
+    <p style="font-size:13px; color:#666; margin-bottom:1.5rem;">
+        This confirmation link is invalid or has expired.
+    </p>
+    <a href="{% url 'login' %}"
+        style="display:block; width:100%; padding:10px 16px; background:#111; color:#fff;
+               border-radius:8px; font-size:13px; font-weight:500; text-decoration:none; text-align:center;">
+        Back to Login
+    </a>
+    {% endif %}
+</div>
+{% endblock %}

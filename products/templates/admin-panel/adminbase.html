@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ page|default:"Admin Panel" }}{% endblock %}</title>
+
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f5f0;
+            color: #111;
+            padding-top: 50px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        main {
+            flex: 1;
+        }
+
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 56px;
+            background: #fff;
+            border-bottom: 1px solid #e8e8e4;
+            display: flex;
+            align-items: center;
+            padding: 0 1.5rem;
+            z-index: 100;
+            gap: 1rem;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: 500;
+            color: #111;
+            text-decoration: none;
+        }
+
+        .brand-icon {
+            width: 30px;
+            height: 30px;
+            background: #f5f5f0;
+            border: 1px solid #e8e8e4;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .navbar-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .nav-link {
+            font-size: 13px;
+            font-weight: 500;
+            color: #666;
+            text-decoration: none;
+            padding: 5px 10px;
+            border-radius: 7px;
+            transition: 0.15s;
+        }
+
+        .nav-link:hover {
+            background: #f5f5f0;
+            color: #111;
+        }
+
+        .nav-link.active {
+            background: #f5f5f0;
+            color: #111;
+            position: relative;
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 10px;
+            right: 10px;
+            height: 2px;
+            background: #111;
+        }
+
+        .btn-logout {
+            font-size: 12px;
+            padding: 6px 12px;
+            border-radius: 7px;
+            border: 1px solid #e8e8e4;
+            background: #fff;
+            color: #b91c1c;
+            text-decoration: none;
+        }
+
+        .btn-logout:hover {
+            background: #fef2f2;
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            margin-left: auto;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .hamburger span {
+            width: 20px;
+            height: 2px;
+            background: #111;
+        }
+
+        .nav-drawer {
+            display: none;
+            position: fixed;
+            top: 56px;
+            left: 0;
+            right: 0;
+            background: #fff;
+            padding: 1rem;
+            flex-direction: column;
+            border-bottom: 1px solid #e8e8e4;
+            z-index: 99;
+        }
+
+        .nav-drawer.open {
+            display: flex;
+        }
+
+        /* Hide desktop navbar on mobile */
+        @media (max-width: 600px) {
+            .navbar {
+                display: none;
+            }
+
+            body {
+                padding-top: 0;
+                padding-bottom: 60px;
+            }
+        }
+
+        /* Bottom navigation (mobile app style) */
+        .bottom-nav {
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .bottom-nav {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                height: 58px;
+                background: #fff;
+                border-top: 1px solid #e8e8e4;
+                display: flex;
+                justify-content: space-around;
+                align-items: center;
+                z-index: 999;
+            }
+
+            .bn-item {
+                text-decoration: none;
+                font-size: 10px;
+                color: #666;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 3px;
+                flex: 1;
+            }
+
+            .bn-item svg {
+                width: 20px;
+                height: 20px;
+                stroke: currentColor;
+            }
+
+            .bn-item.active,
+            .bn-item:hover {
+                color: #111;
+            }
+        }
+
+        footer {
+            margin-top: auto;
+            padding: 1rem;
+            text-align: center;
+            font-size: 12px;
+            background: #fff;
+            border-top: 1px solid #e8e8e4;
+        }
+    </style>
+</head>
+
+<body>
+
+    {% if request.user.is_authenticated %}
+
+    {# Resolve active section once using a variable #}
+    {% with current=request.resolver_match.url_name %}
+
+    {# Map child URL names back to their parent nav section #}
+    {% if current == 'admin_dashboard' %}
+    {% with active='dashboard' %}{% endwith %}
+    {% endif %}
+
+    <nav class="navbar">
+        <a class="navbar-brand" href="{% url 'admin_dashboard' %}">
+            <div class="brand-icon">🍕</div>
+            Pizza Point<strong>Admin</strong>
+        </a>
+
+        <div class="navbar-right">
+            <a class="nav-link {% if current == 'admin_dashboard' %}active{% endif %}"
+                href="{% url 'admin_dashboard' %}">Dashboard</a>
+
+            <a class="nav-link {% if current == 'admin_orders' %}active{% endif %}"
+                href="{% url 'admin_orders' %}">Orders</a>
+
+            <a class="nav-link {% if current == 'manage_products' or current == 'edit_pizza' or current == 'toggle_pizza_status' %}active{% endif %}"
+                href="{% url 'manage_products' %}">Products</a>
+
+            <a class="nav-link {% if current == 'manage_category' or current == 'edit_category' or current == 'toggle_category_status' %}active{% endif %}"
+                href="{% url 'manage_category' %}">Categories</a>
+
+            <a class="nav-link {% if current == 'manage_discounts' or current == 'edit_discount' or current == 'toggle_discount_status' %}active{% endif %}"
+                href="{% url 'manage_discounts' %}">Discounts</a>
+
+            <a class="nav-link {% if current == 'manage_delivery' or current == 'toggle_delivery' or current == 'update_delivery' or current == 'assign_delivery' %}active{% endif %}"
+                href="{% url 'manage_delivery' %}">Delivery</a>
+
+            <a class="nav-link {% if current == 'add_pizza' %}active{% endif %}" href="{% url 'add_pizza' %}">Add
+                Pizza</a>
+
+            <a class="nav-link {% if current == 'add_delivery_person' %}active{% endif %}"
+                href="{% url 'add_delivery_person' %}">Add Delivery</a>
+      
+            <a class="btn-logout" href="{% url 'logout' %}?next=/admin-panel/login/">Logout</a>
+        </div>
+
+        <button class="hamburger" id="hamburger">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+
+    <div class="nav-drawer" id="navDrawer">
+        <a class="nav-link {% if current == 'admin_dashboard' %}active{% endif %}"
+            href="{% url 'admin_dashboard' %}">Dashboard</a>
+
+        <a class="nav-link {% if current == 'admin_orders' %}active{% endif %}"
+            href="{% url 'admin_orders' %}">Orders</a>
+
+        <a class="nav-link {% if current == 'manage_products' or current == 'edit_pizza' or current == 'toggle_pizza_status' %}active{% endif %}"
+            href="{% url 'manage_products' %}">Products</a>
+
+        <a class="nav-link {% if current == 'manage_category' or current == 'edit_category' or current == 'toggle_category_status' %}active{% endif %}"
+            href="{% url 'manage_category' %}">Categories</a>
+
+        <a class="nav-link {% if current == 'manage_discounts' or current == 'edit_discount' or current == 'toggle_discount_status' %}active{% endif %}"
+            href="{% url 'manage_discounts' %}">Discounts</a>
+
+        <a class="nav-link {% if current == 'manage_delivery' or current == 'toggle_delivery' or current == 'update_delivery' or current == 'assign_delivery' %}active{% endif %}"
+            href="{% url 'manage_delivery' %}">Delivery</a>
+
+        <a class="nav-link {% if current == 'add_pizza' %}active{% endif %}" href="{% url 'add_pizza' %}">Add Pizza</a>
+
+        <a class="nav-link {% if current == 'add_delivery_person' %}active{% endif %}"
+            href="{% url 'add_delivery_person' %}">Add Delivery</a>
+            
+        <a class="btn-logout" href="{% url 'logout' %}?next=/admin-panel/login/">Logout</a>
+    </div>
+
+    {% endwith %}
+    {% endif %}
+
+    <main>
+
+        <div style="max-width:1100px;margin:auto;padding:1.5rem;">
+            {% block start %}{% endblock %}
+        </div>
+    </main>
+
+    <footer>
+        🍕 <strong>PizzaPoint</strong> &copy; 2026 — Admin Panel
+    </footer>
+
+      <script>
+        const hamburger = document.getElementById('hamburger');
+        const navDrawer = document.getElementById('navDrawer');
+        hamburger.addEventListener('click', () => navDrawer.classList.toggle('open'));
+    </script>
+    {% include 'notif_popup.html' %}
+    {% include 'notif_widget.html' %}
+    {% if request.user.is_authenticated %}
+    <style>
+        @media (max-width: 640px) {
+            .bottom-nav {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                background: #fff;
+                border-top: 1px solid #e8e8e4;
+                display: flex;
+                align-items: center;
+                justify-content: space-around;
+                height: 58px;
+                z-index: 200;
+                padding: 0 8px;
+            }
+
+            body {
+                padding-bottom: 58px;
+            }
+
+            .bn-item {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 3px;
+                text-decoration: none;
+                color: #888;
+                font-size: 10px;
+                font-weight: 500;
+                flex: 1;
+                padding: 6px 0;
+                border-radius: 8px;
+                transition: color 0.15s;
+                position: relative;
+            }
+
+            .bn-item.active {
+                color: #111;
+            }
+
+            .bn-item svg {
+                width: 20px;
+                height: 20px;
+            }
+
+            .bn-badge {
+                position: absolute;
+                top: 2px;
+                right: 18%;
+                background: #111;
+                color: #fff;
+                font-size: 8px;
+                font-weight: 700;
+                min-width: 14px;
+                height: 14px;
+                border-radius: 999px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 0 3px;
+                border: 1px solid #fff;
+            }
+        }
+
+        @media (min-width: 641px) {
+            .bottom-nav {
+                display: none;
+            }
+        }
+    </style>
+    {% endif %}
+    <nav class="bottom-nav">
+
+        <a href="{% url 'admin_dashboard' %}" class="bn-item {% if current == 'admin_dashboard' %}active{% endif %}">
+
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3" />
+            </svg>
+
+            <span>Home</span>
+        </a>
+
+        <a href="{% url 'admin_orders' %}" class="bn-item {% if current == 'admin_orders' %}active{% endif %}">
+
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-shop-window" viewBox="0 0 16 16">
+  <path d="M2.97 1.35A1 1 0 0 1 3.73 1h8.54a1 1 0 0 1 .76.35l2.609 3.044A1.5 1.5 0 0 1 16 5.37v.255a2.375 2.375 0 0 1-4.25 1.458A2.37 2.37 0 0 1 9.875 8 2.37 2.37 0 0 1 8 7.083 2.37 2.37 0 0 1 6.125 8a2.37 2.37 0 0 1-1.875-.917A2.375 2.375 0 0 1 0 5.625V5.37a1.5 1.5 0 0 1 .361-.976zm1.78 4.275a1.375 1.375 0 0 0 2.75 0 .5.5 0 0 1 1 0 1.375 1.375 0 0 0 2.75 0 .5.5 0 0 1 1 0 1.375 1.375 0 1 0 2.75 0V5.37a.5.5 0 0 0-.12-.325L12.27 2H3.73L1.12 5.045A.5.5 0 0 0 1 5.37v.255a1.375 1.375 0 0 0 2.75 0 .5.5 0 0 1 1 0M1.5 8.5A.5.5 0 0 1 2 9v6h12V9a.5.5 0 0 1 1 0v6h.5a.5.5 0 0 1 0 1H.5a.5.5 0 0 1 0-1H1V9a.5.5 0 0 1 .5-.5m2 .5a.5.5 0 0 1 .5.5V13h8V9.5a.5.5 0 0 1 1 0V13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5a.5.5 0 0 1 .5-.5"/>
+</svg>
+
+            <span>Orders</span>
+        </a>
+
+        <a href="{% url 'manage_products' %}" class="bn-item {% if current == 'manage_products' %}active{% endif %}">
+
+           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-boxes" viewBox="0 0 16 16">
+                <path d="M7.752.066a.5.5 0 0 1 .496 0l3.75 2.143a.5.5 0 0 1 .252.434v3.995l3.498 2A.5.5 0 0 1 16 9.07v4.286a.5.5 0 0 1-.252.434l-3.75 2.143a.5.5 0 0 1-.496 0l-3.502-2-3.502 2.001a.5.5 0 0 1-.496 0l-3.75-2.143A.5.5 0 0 1 0 13.357V9.071a.5.5 0 0 1 .252-.434L3.75 6.638V2.643a.5.5 0 0 1 .252-.434zM4.25 7.504 1.508 9.071l2.742 1.567 2.742-1.567zM7.5 9.933l-2.75 1.571v3.134l2.75-1.571zm1 3.134 2.75 1.571v-3.134L8.5 9.933zm.508-3.996 2.742 1.567 2.742-1.567-2.742-1.567zm2.242-2.433V3.504L8.5 5.076V8.21zM7.5 8.21V5.076L4.75 3.504v3.134zM5.258 2.643 8 4.21l2.742-1.567L8 1.076zM15 9.933l-2.75 1.571v3.134L15 13.067zM3.75 14.638v-3.134L1 9.933v3.134z"/>
+                </svg>
+
+            <span>Products</span>
+        </a>
+
+        <a href="{% url 'manage_category' %}" class="bn-item {% if current == 'manage_category' %}active{% endif %}">
+
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7h18M3 12h18M3 17h18" />
+            </svg>
+
+            <span>Category</span>
+        </a>
+
+        <a href="{% url 'admin_notifications' %}" class="bn-item {% if request.resolver_match.url_name == 'admin_notifications' %}active{% endif %}">
+
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11
+                a6.002 6.002 0 00-4-5.659V5
+                a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159
+                c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1
+                a3 3 0 11-6 0v-1m6 0H9" />
+            </svg>
+
+            <span>Alerts</span>
+        </a>
+
+    </nav>
+</body>
+
+</html>

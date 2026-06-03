@@ -1,0 +1,383 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Cart — Pizza Order{% endblock %}
+{% block start %}
+
+<style>
+    /* =========================
+   Cart Page UI
+========================= */
+.cart-wrap{
+    max-width:780px;
+    margin:0 auto;
+    padding:1.6rem 1rem 3rem;
+}
+
+.page-title{
+    font-size:24px;
+    font-weight:700;
+    color:#111;
+    margin-bottom:1.4rem;
+    letter-spacing:-0.3px;
+}
+
+/* =========================
+   Cart List
+========================= */
+
+.cart-list{
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+}
+
+.cart-item{
+    background:#fff;
+    border:1px solid #ecece7;
+    border-radius:18px;
+    padding:1rem 1.25rem;
+    display:flex;
+    align-items:center;
+    gap:16px;
+    box-shadow:
+        0 1px 2px rgba(0,0,0,0.02),
+        0 6px 18px rgba(0,0,0,0.03);
+}
+
+.cart-item-img{
+    width:80px;
+    height:64px;
+    object-fit:cover;
+    border-radius:12px;
+    flex-shrink:0;
+    border:1px solid #efefef;
+}
+
+.cart-item-info{
+    flex:1;
+    min-width:0;
+}
+
+.cart-item-name{
+    font-size:15px;
+    font-weight:600;
+    color:#111;
+    margin-bottom:5px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+.cart-item-price{
+    font-size:13px;
+    color:#8d8d8d;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    flex-wrap:wrap;
+}
+
+.discount-pct{
+    font-size:10px;
+    font-weight:600;
+    padding:3px 7px;
+    border-radius:999px;
+    background:#fef3c7;
+    color:#92400e;
+}
+
+/* =========================
+   Quantity Controls
+========================= */
+
+.qty-controls{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-shrink:0;
+}
+
+.qty-btn{
+    width:32px;
+    height:32px;
+    border-radius:10px;
+    border:1px solid #e8e8e4;
+    background:#fff;
+    color:#111;
+    font-size:17px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-decoration:none;
+    transition:0.2s ease;
+    line-height:1;
+    font-family:inherit;
+}
+
+.qty-btn:hover{
+    background:#f5f5f2;
+    transform:translateY(-1px);
+}
+
+.qty-btn.remove{
+    color:#c0392b;
+    border-color:#f3d0cc;
+}
+
+.qty-btn.remove:hover{
+    background:#fff5f4;
+}
+
+.qty-num{
+    font-size:14px;
+    font-weight:600;
+    color:#111;
+    min-width:22px;
+    text-align:center;
+}
+
+/* =========================
+   Item Total
+========================= */
+
+.item-total{
+    flex-shrink:0;
+    text-align:right;
+    min-width:100px;
+}
+
+.item-total-original{
+    font-size:12px;
+    color:#b1b1b1;
+    text-decoration:line-through;
+}
+
+.item-total-discounted{
+    font-size:15px;
+    font-weight:700;
+    color:#0f6e56;
+}
+
+.item-total-normal{
+    font-size:15px;
+    font-weight:600;
+    color:#111;
+}
+
+/* =========================
+   Summary Card
+========================= */
+
+.summary-card{
+    background:#fff;
+    border:1px solid #ecece7;
+    border-radius:18px;
+    padding:1.3rem 1.5rem;
+    margin-top:1.2rem;
+    box-shadow:
+        0 1px 2px rgba(0,0,0,0.02),
+        0 6px 18px rgba(0,0,0,0.03);
+}
+
+.summary-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:13px;
+    color:#777;
+    padding:7px 0;
+}
+
+.summary-row.total{
+    border-top:1px solid #ececec;
+    margin-top:10px;
+    padding-top:14px;
+    font-size:16px;
+    font-weight:700;
+    color:#111;
+}
+
+.summary-row.total span:last-child{
+    color:#0f6e56;
+}
+
+/* =========================
+   Buttons
+========================= */
+
+.btn-checkout,
+.btn-shop{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    padding:10px 18px;
+    background:#111;
+    color:#fff;
+    border:none;
+    border-radius:10px;
+    font-size:13px;
+    font-weight:600;
+    text-decoration:none;
+    transition:0.2s ease;
+}
+
+.btn-checkout:hover,
+.btn-shop:hover{
+    opacity:0.88;
+    transform:translateY(-1px);
+}
+
+/* =========================
+   Empty Cart
+========================= */
+
+.empty-cart{
+    text-align:center;
+    padding:4.5rem 1.5rem;
+    background:#fff;
+    border:1px solid #ecece7;
+    border-radius:18px;
+    box-shadow:
+        0 1px 2px rgba(0,0,0,0.02),
+        0 6px 18px rgba(0,0,0,0.03);
+    margin-bottom:16px;
+}
+
+.empty-cart-icon{
+    margin-bottom:12px;
+    color:#888;
+}
+
+.empty-cart-title{
+    font-size:18px;
+    font-weight:700;
+    color:#111;
+    margin-bottom:6px;
+}
+
+.empty-cart p{
+    font-size:13px;
+    color:#8d8d8d;
+    margin:0;
+}
+
+/* =========================
+   Mobile Responsive
+========================= */
+
+@media (max-width:640px){
+
+    .page-title{
+        font-size:21px;
+    }
+
+    .cart-item{
+        flex-wrap:wrap;
+        padding:1rem;
+    }
+
+    .cart-item-img{
+        width:72px;
+        height:58px;
+    }
+
+    .item-total{
+        width:100%;
+        text-align:left;
+        margin-top:4px;
+    }
+
+    .qty-controls{
+        margin-left:auto;
+    }
+
+    .summary-card{
+        padding:1.1rem 1rem;
+    }
+    .btn-cart,
+    .btn-remove,
+    .btn-shop{
+        width:100%;
+    }
+}
+</style>
+
+<div class="cart-wrap">
+    <p class="page-title">Your cart</p>
+
+    {% if cart.get_cart_total == 0 %}
+    <div class="empty-cart">
+        <div class="empty-cart-icon"><svg xmlns="http://www.w3.org/2000/svg"
+            width="50"
+            height="50"
+            fill="currentColor"
+            class="bi bi-cart-fill"
+            viewBox="0 0 16 16">
+        <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .49.402L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L1.01 2H.5a.5.5 0 0 1-.5-.5M5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4m7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4"/>
+        </svg>
+    </div>
+        <div class="empty-cart-title">Your cart is empty</div>
+        <p style="font-size:13px">Looks like you haven't added anything yet.</p>
+        <a href="/" class="btn-shop">Browse pizzas</a>
+    </div>
+
+    {% else %}
+    <div class="cart-list">
+        {% for cart_item in cart.cart_items.all %}
+        <div class="cart-item">
+
+            {% if cart_item.pizza.images %}
+            <img src="{{ cart_item.pizza.images.url }}"
+                 alt="{{ cart_item.pizza.pizza_name }}"
+                 class="cart-item-img" />
+            {% endif %}
+
+            <div class="cart-item-info">
+                <div class="cart-item-name">{{ cart_item.pizza.pizza_name }}</div>
+                <div class="cart-item-price">
+                    Rs. {{ cart_item.pizza.price }}
+                    {% if cart_item.pizza.discount and cart_item.pizza.discount.active %}
+                    <span class="discount-pct">{{ cart_item.pizza.discount.percentage }}% off</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="qty-controls">
+                <a href="{% url 'remove_cart_items' cart_item.uid %}" class="qty-btn remove">−</a>
+                <span class="qty-num">{{ cart_item.quantity }}</span>
+                <a href="{% url 'increase_cart_item' cart_item.uid %}" class="qty-btn">+</a>
+            </div>
+
+            <div class="item-total">
+                {% if cart_item.pizza.discount and cart_item.pizza.discount.active %}
+                <div class="item-total-original">Rs. {{ cart_item.get_total_price }}</div>
+                <div class="item-total-discounted">Rs. {{ cart_item.get_discounted_total }}</div>
+                {% else %}
+                <div class="item-total-normal">Rs. {{ cart_item.get_total_price }}</div>
+                {% endif %}
+            </div>
+
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="summary-card">
+        <div class="summary-row">
+            <span>Items</span>
+            <span>{{ cart.cart_items.count }}</span>
+        </div>
+        <div class="summary-row total">
+            <span>Total</span>
+            <span>Rs. {{ cart.get_cart_total }}</span>
+        </div>
+        <a href="{% url 'payment_select' cart.uid %}" class="btn-checkout">
+            Proceed to payment
+        </a>
+    </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

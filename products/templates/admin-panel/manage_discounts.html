@@ -1,0 +1,99 @@
+{% extends "admin-panel/adminbase.html" %}
+{% block start %}
+<style>
+.ap-wrap { max-width: 560px; margin: 2rem auto; }
+.ap-card { background:#fff; border:1px solid #e8e8e4; border-radius:14px; padding:1.75rem; }
+.ap-title { font-size:15px; font-weight:600; color:#111; margin-bottom:1.25rem; padding-bottom:0.75rem; border-bottom:1px solid #e8e8e4; }
+.form-group { margin-bottom:12px; }
+.form-label { display:block; font-size:12px; font-weight:500; color:#666; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px; }
+.form-control { width:100%; padding:8px 10px; font-size:13px; border-radius:10px; border:1px solid #e8e8e4; background:#fff; font-family:inherit; color:#111; transition:border-color 0.15s; }
+.form-control:focus { border-color:#bbb; outline:none; box-shadow:0 0 0 3px rgba(0,0,0,0.04); }
+.form-check { display:flex; align-items:center; gap:8px; font-size:13px; color:#444; margin-top:4px; }
+.form-check input[type="checkbox"] { width:16px; height:16px; cursor:pointer; }
+.btn-row { display:flex; gap:8px; margin-top:1rem; }
+.btn-primary { flex:1; background:#111; color:#fff; padding:9px 14px; font-size:13px; font-weight:500; border-radius:10px; border:none; cursor:pointer; font-family:inherit; transition:opacity 0.15s; }
+.btn-primary:hover { opacity:0.82; }
+.btn-outline { padding:9px 14px; font-size:13px; font-weight:500; border-radius:10px; border:1px solid #e8e8e4; background:#fff; color:#444; text-decoration:none; display:inline-flex; align-items:center; transition:background 0.15s; }
+.btn-outline:hover { background:#f5f5f0; }
+.sub-title { font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:#888; margin:1.5rem 0 0.75rem; }
+.disc-list { display:flex; flex-direction:column; gap:6px; }
+.disc-item { display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border:1px solid #e8e8e4; border-radius:10px; background:#fff; }
+.disc-item:hover { background:#fafaf8; }
+.disc-name { font-size:13px; color:#111; font-weight:500; }
+.disc-pct  { font-size:12px; color:#888; margin-left:6px; }
+.disc-actions { display:flex; gap:6px; }
+.mini-btn { font-size:12px; font-weight:500; padding:5px 10px; border-radius:7px; border:1px solid #e8e8e4; background:#fff; text-decoration:none; color:#444; transition:background 0.15s; white-space:nowrap; }
+.mini-btn:hover { background:#f5f5f0; }
+.mini-btn.danger { border-color:#fca5a5; color:#b91c1c; }
+.mini-btn.danger:hover { background:#fef2f2; }
+.mini-btn.success { border-color:#6ee7b7; color:#065f46; }
+.mini-btn.success:hover { background:#d1fae5; }
+.badge { font-size:11px; font-weight:500; padding:3px 9px; border-radius:999px; margin-left:6px; }
+.b-success { background:#d1fae5; color:#065f46; }
+.b-gray    { background:#f5f5f0; color:#666; }
+.alert { padding:10px 12px; border-radius:8px; font-size:13px; margin-bottom:12px; }
+.alert-success { background:#d1fae5; color:#065f46; border:1px solid #6ee7b7; }
+.alert-error, .alert-danger { background:#fef2f2; color:#b91c1c; border:1px solid #fecaca; }
+</style>
+ 
+<div class="ap-wrap">
+    <div class="ap-card">
+        <div class="ap-title">Manage Discounts</div>
+ 
+        {% for msg in messages %}
+            <div class="alert alert-{{ msg.tags }}">{{ msg }}</div>
+        {% endfor %}
+ 
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label class="form-label">Discount Name</label>
+                {{ form.name }}
+            </div>
+            <div class="form-group">
+                <label class="form-label">Percentage (%)</label>
+                {{ form.percentage }}
+            </div>
+            <div class="form-check">
+                {{ form.active }}
+                <label>Active</label>
+            </div>
+            <div class="btn-row">
+                <button class="btn-primary">Add Discount</button>
+                <a href="{% url 'manage_products' %}" class="btn-outline">Back</a>
+            </div>
+        </form>
+ 
+        <div class="sub-title">Existing Discounts</div>
+ 
+        {% if discounts %}
+        <div class="disc-list">
+            {% for d in discounts %}
+            <div class="disc-item">
+                <div>
+                    <span class="disc-name">{{ d.name }}</span>
+                    <span class="disc-pct">{{ d.percentage }}% off</span>
+                    {% if d.active %}
+                        <span class="badge b-success">Active</span>
+                    {% else %}
+                        <span class="badge b-gray">Inactive</span>
+                    {% endif %}
+                </div>
+                <div class="disc-actions">
+                    <a href="{% url 'edit_discount' d.id %}" class="mini-btn">Edit</a>
+                    {% if d.active %}
+                        <a href="{% url 'toggle_discount_status' d.id %}" class="mini-btn danger">Deactivate</a>
+                    {% else %}
+                        <a href="{% url 'toggle_discount_status' d.id %}" class="mini-btn success">Activate</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+            <div style="text-align:center;padding:1.5rem;color:#aaa;font-size:13px;">No discounts yet</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+ 

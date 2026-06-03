@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Sign In Via Google{% endblock %}
+
+{% block start %}
+<div style="max-width:420px; margin:4rem auto; background:#fff; border:1px solid #e8e8e4; border-radius:12px; padding:2rem;">
+    <h2 style="font-size:1.4rem; font-weight:600; margin-bottom:0.5rem;">Sign In Via Google</h2>
+    <p style="font-size:13px; color:#666; margin-bottom:1.5rem;">
+        You are about to sign in using a third-party account from Google.
+    </p>
+    <form method="post" action="{{ request.path }}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ redirect_field_value }}">
+        <button type="submit"
+            style="width:100%; padding:10px 16px; background:#111; color:#fff; border:none;
+                   border-radius:8px; font-size:13px; font-weight:500; cursor:pointer; transition:opacity 0.15s;">
+            Continue with Google
+        </button>
+    </form>
+    <div style="margin-top:1rem; font-size:12px; color:#888; text-align:center;">
+        <a href="{% url 'login' %}" style="color:#111; text-decoration:none;">← Back to Login</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,1334 @@
+{% extends "admin-panel/adminbase.html" %}
+{% block start %}
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --bg: #f6f5f1;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --border: #e4e3dc;
+    --border2: #d4d3cb;
+    --text: #1a1a18;
+    --text2: #6b6b63;
+    --text3: #9b9b90;
+    --green: #1a6b45;
+    --green-bg: #e8f5ee;
+    --green-mid: #34d399;
+    --amber: #92400e;
+    --amber-bg: #fef3c7;
+    --amber-mid: #fbbf24;
+    --blue: #1e3a5f;
+    --blue-bg: #dbeafe;
+    --blue-mid: #60a5fa;
+    --purple: #4c1d95;
+    --purple-bg: #ede9fe;
+    --purple-mid: #a78bfa;
+    --red: #991b1b;
+    --red-bg: #fef2f2;
+    --radius: 10px;
+    --radius-lg: 14px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+body { background: var(--bg); }
+
+.db-wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 4rem;
+    font-family: 'DM Sans', sans-serif;
+}
+
+/* ── Header ── */
+.db-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.db-title {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.3px;
+}
+.db-date {
+    font-size: 12px;
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 5px 12px;
+    border-radius: 999px;
+}
+
+/* ── Section labels ── */
+.section-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text3);
+    margin: 2rem 0 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.section-title a {
+    font-size: 10px;
+    color: var(--blue);
+    text-decoration: none;
+    background: var(--blue-bg);
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+}
+.section-title a:hover { opacity: 0.8; }
+
+/* ── KPI grid ── */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+    margin-bottom: 8px;
+}
+.kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    text-decoration: none;
+    color: var(--text);
+    transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    display: block;
+}
+.kpi::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: transparent;
+    transition: background 0.15s;
+}
+.kpi:hover {
+    border-color: var(--border2);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+    text-decoration: none;
+    color: var(--text);
+}
+.kpi.green::before  { background: var(--green-mid); }
+.kpi.yellow::before { background: var(--amber-mid); }
+.kpi.blue::before   { background: var(--blue-mid); }
+.kpi.purple::before { background: var(--purple-mid); }
+.kpi.red::before    { background: #f87171; }
+
+.kpi-label { font-size: 11px; color: var(--text3); margin-bottom: 6px; font-weight: 500; }
+.kpi-value { font-size: 26px; font-weight: 600; color: var(--text); line-height: 1; font-family: 'DM Mono', monospace; letter-spacing: -0.5px; }
+.kpi-sub   { font-size: 11px; color: var(--text3); margin-top: 5px; }
+
+/* Link indicator on hoverable KPIs */
+a.kpi .kpi-label::after {
+    content: ' ↗';
+    opacity: 0;
+    transition: opacity 0.15s;
+    font-size: 10px;
+    color: var(--blue);
+}
+a.kpi:hover .kpi-label::after { opacity: 1; }
+
+/* ── Revenue row ── */
+.revenue-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+    margin-bottom: 8px;
+}
+.rev-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    position: relative;
+    overflow: hidden;
+    text-decoration: none;
+    color: var(--text);
+    display: block;
+    transition: box-shadow 0.15s, transform 0.15s;
+}
+a.rev-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+    text-decoration: none;
+    color: var(--text);
+}
+.rev-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #34d399, #059669);
+    opacity: 0.6;
+}
+.rev-card.amber::after { background: linear-gradient(90deg, #fbbf24, #d97706); }
+.rev-card.blue::after  { background: linear-gradient(90deg, #60a5fa, #2563eb); }
+.rev-card.purple::after { background: linear-gradient(90deg, #a78bfa, #7c3aed); }
+.rev-label { font-size: 11px; color: var(--text3); font-weight: 500; margin-bottom: 6px; }
+.rev-value { font-size: 22px; font-weight: 600; color: var(--green); font-family: 'DM Mono', monospace; letter-spacing: -0.5px; }
+.rev-card.amber .rev-value { color: var(--amber); }
+.rev-card.blue .rev-value  { color: var(--blue); }
+.rev-card.purple .rev-value { color: var(--purple); }
+.rev-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+/* ── Cards ── */
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+}
+.card-head {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.card-head-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+}
+.card-head-sub {
+    font-size: 11px;
+    color: var(--text3);
+}
+.card-head-link {
+    font-size: 11px;
+    color: var(--blue);
+    text-decoration: none;
+    background: var(--blue-bg);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 500;
+    transition: opacity 0.15s;
+}
+.card-head-link:hover { opacity: 0.8; text-decoration: none; }
+
+/* ── Charts ── */
+.charts-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+.chart-single { margin-bottom: 8px; }
+
+/* ── Tables ── */
+.tables-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 8px;
+    margin-bottom: 8px;
+}
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead th {
+    padding: 10px 14px;
+    background: var(--surface2);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+}
+tbody td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    font-size: 13px;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: var(--surface2); }
+td.num, th.num { text-align: right; font-family: 'DM Mono', monospace; font-size: 12px; }
+.rank-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--surface2);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+}
+.rank-num.top { background: var(--amber-bg); color: var(--amber); }
+
+/* ── Badges ── */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 9px;
+    border-radius: 999px;
+}
+.b-success { background: var(--green-bg);  color: var(--green); }
+.b-danger  { background: var(--red-bg);    color: var(--red); }
+.b-warning { background: var(--amber-bg);  color: var(--amber); }
+.b-blue    { background: var(--blue-bg);   color: var(--blue); }
+.b-gray    { background: var(--surface2);  color: var(--text2); }
+
+/* ── Latest orders table ── */
+.latest-wrap { margin-bottom: 8px; }
+.order-item-img {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    object-fit: cover;
+    vertical-align: middle;
+    margin-right: 6px;
+}
+.mono { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text3); }
+
+/* ── Empty state ── */
+.empty-cell {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text3);
+    font-size: 13px;
+}
+
+/* ── Divider ── */
+.divider { height: 1px; background: var(--border); margin: 1.5rem 0; }
+
+/* ── Inline stat in table ── */
+.progress-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.progress-bar {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+    min-width: 60px;
+}
+.progress-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--green-mid);
+    transition: width 0.4s ease;
+}
+.progress-bar-fill.amber { background: var(--amber-mid); }
+.progress-bar-fill.blue  { background: var(--blue-mid); }
+.progress-bar-fill.purple { background: var(--purple-mid); }
+
+/* ── Quick actions ── */
+.quick-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 8px;
+    margin-bottom: 8px;
+}
+.action-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    text-decoration: none;
+    color: var(--text);
+    transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 500;
+}
+.action-card:hover {
+    border-color: var(--border2);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+    text-decoration: none;
+    color: var(--text);
+}
+.action-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+/* ── COD STYLES (unchanged) ── */
+.cod-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.cod-summary-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.cod-pill {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+.cod-pill.pending  { background: var(--amber-bg); color: var(--amber); border: 1px solid #fcd34d; }
+.cod-pill.done     { background: var(--green-bg);  color: var(--green); border: 1px solid #6ee7b7; }
+.cod-pill.variance { background: var(--blue-bg);   color: var(--blue);  border: 1px solid #93c5fd; }
+.cod-pill.variance.neg { background: var(--red-bg); color: var(--red); border: 1px solid #fca5a5; }
+
+.toggle-wrap { display: flex; align-items: center; gap: 8px; }
+.toggle-switch { position: relative; width: 40px; height: 22px; flex-shrink: 0; }
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: #d1d5db;
+    border-radius: 999px;
+    transition: background 0.2s;
+}
+.toggle-slider::before {
+    content: '';
+    position: absolute;
+    width: 16px; height: 16px;
+    left: 3px; top: 3px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+.toggle-switch input:checked + .toggle-slider { background: #1a6b45; }
+.toggle-switch input:checked + .toggle-slider::before { transform: translateX(18px); }
+.toggle-switch input:disabled + .toggle-slider { opacity: 0.5; cursor: not-allowed; }
+
+.cod-row-collected td { background: #f0fdf4 !important; }
+.cod-row-collected td:first-child { border-left: 3px solid var(--green-mid); }
+.cod-row-pending td:first-child { border-left: 3px solid var(--amber-mid); }
+
+.amount-cell { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.amount-main { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--text); }
+.amount-sub  { font-family: 'DM Mono', monospace; font-size: 11px; }
+.amount-sub.over  { color: #059669; }
+.amount-sub.under { color: var(--red); }
+.amount-sub.exact { color: var(--text3); }
+
+.rider-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+    border-radius: 999px;
+    color: var(--text2);
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin {
+    display: inline-block;
+    width: 12px; height: 12px;
+    border: 2px solid var(--border2);
+    border-top-color: var(--green);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    vertical-align: middle;
+}
+
+.cod-filter-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+    flex-wrap: wrap;
+}
+.cod-filter-btn {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border2);
+    background: var(--surface);
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.cod-filter-btn.active,
+.cod-filter-btn:hover {
+    background: var(--text);
+    color: #fff;
+    border-color: var(--text);
+}
+
+/* ── Delivery performance ── */
+.perf-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+/* ── Alert banner ── */
+.alert-banner {
+    background: var(--amber-bg);
+    border: 1px solid #fcd34d;
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--amber);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-weight: 500;
+}
+.alert-banner a {
+    color: var(--amber);
+    margin-left: auto;
+    font-size: 11px;
+    text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+    .charts-row { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+
+<script src="https://www.gstatic.com/charts/loader.js"></script>
+<script>
+google.charts.load('current', { packages: ['corechart'] });
+</script>
+
+<div class="db-wrap">
+
+    <!-- Header -->
+    <div class="db-header">
+        <div class="db-title">{{ page }}</div>
+        <div class="db-date" id="live-date">—</div>
+    </div>
+
+    <!-- Alert for unassigned orders (only shown if unassigned_orders > 0) -->
+    {% if unassigned_orders > 0 %}
+    <div class="alert-banner">
+        ⚠️ {{ unassigned_orders }} order{{ unassigned_orders|pluralize }} awaiting rider assignment
+        <a href="{% url 'admin_orders' %}?assigned=0">Assign now →</a>
+    </div>
+    {% endif %}
+
+    <!-- ═══════════════════════════════════════════════
+         QUICK ACTIONS
+    ═══════════════════════════════════════════════ -->
+    <div class="section-title">Quick actions</div>
+    <div class="quick-actions">
+        <a href="{% url 'add_pizza' %}" class="action-card">
+            <div class="action-icon" style="background:#e8f5ee;">🍕</div>
+            Add Pizza
+        </a>
+        <a href="{% url 'add_delivery_person' %}" class="action-card">
+            <div class="action-icon" style="background:#dbeafe;">🛵</div>
+            Add Rider
+        </a>
+        <a href="{% url 'manage_discounts' %}" class="action-card">
+            <div class="action-icon" style="background:#fef3c7;">🏷️</div>
+            Manage Discounts
+        </a>
+        <a href="{% url 'manage_products' %}" class="action-card">
+            <div class="action-icon" style="background:#ede9fe;">📦</div>
+            Manage Products
+        </a>
+        <a href="{% url 'admin_orders' %}?status=PENDING" class="action-card">
+            <div class="action-icon" style="background:#fef3c7;">📋</div>
+            Pending Orders
+        </a>
+        <a href="{% url 'manage_category' %}" class="action-card">
+            <div class="action-icon" style="background:#f0efe9;">🗂️</div>
+            Categories
+        </a>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         ORDER OVERVIEW
+    ═══════════════════════════════════════════════ -->
+    <div class="section-title">
+        Order overview
+        <a href="{% url 'admin_orders' %}">View all orders</a>
+    </div>
+    <div class="kpi-grid">
+        <a href="{% url 'admin_orders' %}" class="kpi">
+            <div class="kpi-label">Total orders</div>
+            <div class="kpi-value">{{ total_orders }}</div>
+            <div class="kpi-sub">All time</div>
+        </a>
+        <a href="{% url 'admin_orders' %}?status=PENDING" class="kpi yellow">
+            <div class="kpi-label">Pending</div>
+            <div class="kpi-value">{{ pending_orders }}</div>
+            <div class="kpi-sub">Needs action</div>
+        </a>
+        <a href="{% url 'admin_orders' %}?status=OUT_FOR_DELIVERY" class="kpi blue">
+            <div class="kpi-label">Out for delivery</div>
+            <div class="kpi-value">{{ out_for_delivery_orders }}</div>
+            <div class="kpi-sub">In progress</div>
+        </a>
+        <a href="{% url 'admin_orders' %}?status=DELIVERED" class="kpi green">
+            <div class="kpi-label">Delivered</div>
+            <div class="kpi-value">{{ delivered_orders }}</div>
+            <div class="kpi-sub">Completed</div>
+        </a>
+        <a href="{% url 'admin_orders' %}?period=today" class="kpi">
+            <div class="kpi-label">Today</div>
+            <div class="kpi-value">{{ orders_today }}</div>
+            <div class="kpi-sub">New today</div>
+        </a>
+        <a href="{% url 'admin_orders' %}?period=month" class="kpi">
+            <div class="kpi-label">This month</div>
+            <div class="kpi-value">{{ orders_this_month }}</div>
+            <div class="kpi-sub">Monthly total</div>
+        </a>
+        <a href="{% url 'admin_orders' %}?assigned=1" class="kpi">
+            <div class="kpi-label">Assigned</div>
+            <div class="kpi-value">{{ assigned_orders }}</div>
+            <div class="kpi-sub">Has rider</div>
+        </a>
+        <a href="{% url 'admin_orders' %}?assigned=0" class="kpi yellow">
+            <div class="kpi-label">Unassigned</div>
+            <div class="kpi-value">{{ unassigned_orders }}</div>
+            <div class="kpi-sub">Needs rider</div>
+        </a>
+        <a href="{% url 'admin_users' %}" class="kpi purple">
+            <div class="kpi-label">Total users</div>
+            <div class="kpi-value">{{ total_users }}</div>
+            <div class="kpi-sub">Registered</div>
+        </a>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         COD & DELIVERY STATS
+    ═══════════════════════════════════════════════ -->
+    <div class="section-title">
+        Cash on delivery &amp; delivery
+        <a href="{% url 'manage_delivery' %}">Manage riders</a>
+    </div>
+    <div class="kpi-grid">
+        <a href="{% url 'admin_orders' %}?payment=COD" class="kpi yellow">
+            <div class="kpi-label">COD orders</div>
+            <div class="kpi-value">{{ cod_orders_count }}</div>
+            <div class="kpi-sub">{{ cod_pending }} pending collection</div>
+        </a>
+        <a href="{% url 'admin_orders' %}?payment=COD&collected=1" class="kpi green">
+            <div class="kpi-label">COD collected</div>
+            <div class="kpi-value">{{ cod_collected_total|floatformat:0 }}</div>
+            <div class="kpi-sub">
+                {% if cod_variance_amount > 0 %}+{% endif %}{{ cod_variance_amount|floatformat:0 }} variance
+            </div>
+        </a>
+        <a href="{% url 'admin_orders' %}?otp=verified" class="kpi blue">
+            <div class="kpi-label">OTP verified</div>
+            <div class="kpi-value">{{ otp_verified_count }}</div>
+            <div class="kpi-sub">{{ pending_delivery_count }} awaiting OTP</div>
+        </a>
+        <a href="{% url 'manage_delivery' %}" class="kpi purple">
+            <div class="kpi-label">Active riders</div>
+            <div class="kpi-value">{{ total_delivery_boys }}</div>
+            <div class="kpi-sub">{{ unassigned_orders }} unassigned orders</div>
+        </a>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         COD CASHIER TABLE
+    ═══════════════════════════════════════════════ -->
+    <div class="section-title">COD cashier confirmation</div>
+    <div class="card latest-wrap" style="margin-bottom:8px;">
+        <div class="card-head">
+            <div class="cod-header-row" style="width:100%;">
+                <span class="card-head-title">Cash collected by riders — confirm receipt</span>
+                <div class="cod-summary-pills">
+                    <span class="cod-pill pending">⏳ {{ cod_pending }} pending</span>
+                    <span class="cod-pill done">✓ {{ cod_orders_count }} total</span>
+                    {% if cod_variance_amount > 0 %}
+                        <span class="cod-pill variance">▲ Rs.{{ cod_variance_amount|floatformat:0 }} over</span>
+                    {% elif cod_variance_amount < 0 %}
+                        <span class="cod-pill variance neg">▼ Rs.{{ cod_variance_amount|floatformat:0 }} short</span>
+                    {% else %}
+                        <span class="cod-pill done">✓ Balanced</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="cod-filter-row">
+            <span style="font-size:11px;color:var(--text3);font-weight:600;">SHOW:</span>
+            <button class="cod-filter-btn active" onclick="filterCOD('all', this)">All</button>
+            <button class="cod-filter-btn" onclick="filterCOD('pending', this)">Pending only</button>
+            <button class="cod-filter-btn" onclick="filterCOD('collected', this)">Confirmed only</button>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Order</th>
+                    <th>Customer</th>
+                    <th>Rider</th>
+                    <th class="num">Expected</th>
+                    <th class="num">Collected</th>
+                    <th class="num">Diff</th>
+                    <th style="text-align:center;">Cashier received?</th>
+                </tr>
+            </thead>
+            <tbody id="cod-tbody">
+                {% for order in cod_pending_orders %}
+                <tr
+                    id="cod-row-{{ order.id }}"
+                    class="{% if order.payment_status == 'COMPLETED' %}cod-row-collected{% else %}cod-row-pending{% endif %}"
+                    data-status="{% if order.payment_status == 'COMPLETED' %}collected{% else %}pending{% endif %}"
+                >
+                    <td>
+                        <div class="mono" style="margin-bottom:3px;">
+                            {% if order.cart %}{{ order.cart.uid|truncatechars:10 }}{% else %}—{% endif %}
+                        </div>
+                        <div style="font-size:11px;color:var(--text3);">{{ order.created_at|date:"d M, H:i" }}</div>
+                    </td>
+                    <td style="font-weight:500;">{{ order.customer_name }}</td>
+                    <td>
+                        {% if order.cart and order.cart.delivery_boy %}
+                            <span class="rider-chip">🛵 {{ order.cart.delivery_boy.user.username }}</span>
+                        {% else %}
+                            <span style="color:var(--text3);font-size:12px;">—</span>
+                        {% endif %}
+                    </td>
+                    <td class="num">
+                        <span class="amount-main">Rs. {{ order.total_after_discount|floatformat:0 }}</span>
+                    </td>
+                    <td class="num">
+                        {% if order.paid_amount %}
+                            <span class="amount-main">Rs. {{ order.paid_amount|floatformat:0 }}</span>
+                        {% else %}
+                            <span style="color:var(--text3);font-size:12px;">Not entered</span>
+                        {% endif %}
+                    </td>
+                    <td class="num">
+                        {% if order.paid_amount %}
+                            {% if order.paid_amount > order.total_after_discount %}
+                                <span class="amount-sub over">over</span>
+                            {% elif order.paid_amount < order.total_after_discount %}
+                                <span class="amount-sub under">short</span>
+                            {% else %}
+                                <span class="amount-sub exact">exact</span>
+                            {% endif %}
+                        {% else %}
+                            <span style="color:var(--text3);font-size:12px;">—</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align:center;">
+                        <div class="toggle-wrap" style="justify-content:center;">
+                            <label class="toggle-switch"
+                                title="{% if order.payment_status == 'COMPLETED' %}Mark as not collected{% else %}Confirm cash received by cashier{% endif %}">
+                                <input
+                                    type="checkbox"
+                                    class="cod-toggle"
+                                    data-order-id="{{ order.id }}"
+                                    {% if order.payment_status == 'COMPLETED' %}checked{% endif %}
+                                />
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <span id="cod-label-{{ order.id }}" style="font-size:12px;color:var(--text2);min-width:70px;">
+                                {% if order.payment_status == 'COMPLETED' %}
+                                    <span class="badge b-success">Received</span>
+                                {% else %}
+                                    <span class="badge b-warning">Pending</span>
+                                {% endif %}
+                            </span>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="empty-cell">No COD orders found</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         REVENUE
+    ═══════════════════════════════════════════════ -->
+    <div class="section-title">Revenue</div>
+    <div class="revenue-row">
+        <a href="{% url 'admin_orders' %}?status=DELIVERED" class="rev-card">
+            <div class="rev-label">Total (completed)</div>
+            <div class="rev-value">Rs. {{ total_revenue|floatformat:0 }}</div>
+            <div class="rev-sub">All delivered orders</div>
+        </a>
+        <a href="{% url 'admin_orders' %}?period=month" class="rev-card amber">
+            <div class="rev-label">This month</div>
+            <div class="rev-value">Rs. {{ revenue_this_month|floatformat:0 }}</div>
+            <div class="rev-sub">Current month</div>
+        </a>
+        <a href="{% url 'admin_orders' %}?period=today" class="rev-card blue">
+            <div class="rev-label">Today</div>
+            <div class="rev-value">Rs. {{ revenue_today|floatformat:0 }}</div>
+            <div class="rev-sub">Since midnight</div>
+        </a>
+        <div class="rev-card purple">
+            <div class="rev-label">Avg order value</div>
+            <div class="rev-value">Rs. {{ avg_order_value|floatformat:0 }}</div>
+            <div class="rev-sub">Per completed order</div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         DELIVERY PERFORMANCE
+    ═══════════════════════════════════════════════ -->
+    <div class="section-title">
+        Delivery performance
+        <a href="{% url 'manage_delivery' %}">Manage riders</a>
+    </div>
+    <div class="perf-grid">
+        <a href="{% url 'manage_delivery' %}?status=active" class="kpi green">
+            <div class="kpi-label">Active riders</div>
+            <div class="kpi-value">{{ total_delivery_boys }}</div>
+            <div class="kpi-sub">Currently active</div>
+        </a>
+        <a href="{% url 'admin_orders' %}?assigned=0&status=PENDING" class="kpi yellow">
+            <div class="kpi-label">Unassigned</div>
+            <div class="kpi-value">{{ unassigned_orders }}</div>
+            <div class="kpi-sub">Need assignment</div>
+        </a>
+        <a href="{% url 'admin_orders' %}?status=OUT_FOR_DELIVERY" class="kpi blue">
+            <div class="kpi-label">In transit</div>
+            <div class="kpi-value">{{ out_for_delivery_orders }}</div>
+            <div class="kpi-sub">On the way</div>
+        </a>
+        <a href="{% url 'admin_orders' %}?otp=pending" class="kpi yellow">
+            <div class="kpi-label">Awaiting OTP</div>
+            <div class="kpi-value">{{ pending_delivery_count }}</div>
+            <div class="kpi-sub">OTP not verified</div>
+        </a>
+        <a href="{% url 'admin_orders' %}?otp=verified" class="kpi green">
+            <div class="kpi-label">OTP verified</div>
+            <div class="kpi-value">{{ otp_verified_count }}</div>
+            <div class="kpi-sub">Delivery confirmed</div>
+        </a>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         PRODUCT & CATALOGUE HEALTH
+    ═══════════════════════════════════════════════ -->
+    <div class="section-title">
+        Catalogue health
+        <a href="{% url 'manage_products' %}">Manage products</a>
+    </div>
+    <div class="kpi-grid">
+        <a href="{% url 'manage_products' %}" class="kpi">
+            <div class="kpi-label">Total products</div>
+            <div class="kpi-value">{{ total_products|default:"—" }}</div>
+            <div class="kpi-sub">All items</div>
+        </a>
+        <a href="{% url 'manage_products' %}?status=active" class="kpi green">
+            <div class="kpi-label">Active</div>
+            <div class="kpi-value">{{ active_products|default:"—" }}</div>
+            <div class="kpi-sub">Visible to customers</div>
+        </a>
+        <a href="{% url 'manage_products' %}?status=inactive" class="kpi red">
+            <div class="kpi-label">Inactive</div>
+            <div class="kpi-value">{{ inactive_products|default:"—" }}</div>
+            <div class="kpi-sub">Hidden from menu</div>
+        </a>
+        <a href="{% url 'manage_category' %}" class="kpi blue">
+            <div class="kpi-label">Categories</div>
+            <div class="kpi-value">{{ total_categories|default:"—" }}</div>
+            <div class="kpi-sub">All categories</div>
+        </a>
+        <a href="{% url 'manage_discounts' %}" class="kpi purple">
+            <div class="kpi-label">Active discounts</div>
+            <div class="kpi-value">{{ active_discounts|default:"—" }}</div>
+            <div class="kpi-sub">Running now</div>
+        </a>
+        <a href="{% url 'manage_discounts' %}?status=expired" class="kpi yellow">
+            <div class="kpi-label">Expired discounts</div>
+            <div class="kpi-value">{{ expired_discounts|default:"—" }}</div>
+            <div class="kpi-sub">Needs cleanup</div>
+        </a>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         CHARTS
+    ═══════════════════════════════════════════════ -->
+    <div class="section-title">Trends</div>
+    <div class="chart-single">
+        <div class="card">
+            <div class="card-head">
+                <span class="card-head-title">Daily orders — this month</span>
+                <a href="{% url 'admin_orders' %}?period=month" class="card-head-link">View orders →</a>
+            </div>
+            <div id="daily_chart" style="height:260px;padding:8px 4px;"></div>
+        </div>
+    </div>
+
+    <div class="charts-row">
+        <div class="card">
+            <div class="card-head">
+                <span class="card-head-title">Revenue by category</span>
+                <a href="{% url 'manage_category' %}" class="card-head-link">Categories →</a>
+            </div>
+            <div id="category_chart" style="height:260px;padding:8px 4px;"></div>
+        </div>
+        <div class="card">
+            <div class="card-head">
+                <span class="card-head-title">Payment methods</span>
+                <a href="{% url 'admin_orders' %}" class="card-head-link">All orders →</a>
+            </div>
+            <div id="payment_chart" style="height:260px;padding:8px 4px;"></div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         SALES BREAKDOWN
+    ═══════════════════════════════════════════════ -->
+    <div class="section-title">Sales breakdown</div>
+    <div class="tables-grid">
+
+        <!-- Top items -->
+        <div class="card">
+            <div class="card-head">
+                <span class="card-head-title">Top items by revenue</span>
+                <a href="{% url 'manage_products' %}" class="card-head-link">All products →</a>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Item</th>
+                        <th class="num">Qty</th>
+                        <th class="num">Revenue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for i in item_sales|slice:":8" %}
+                    <tr>
+                        <td><span class="rank-num {% if forloop.counter <= 3 %}top{% endif %}">{{ forloop.counter }}</span></td>
+                        <td>
+                            <div>{{ i.pizza__pizza_name }}</div>
+                            <div class="progress-bar-wrap" style="margin-top:4px;">
+                                <div class="progress-bar">
+                                    <div class="progress-bar-fill"
+                                        style="width:{{ i.revenue_pct|default:50 }}%"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="num">{{ i.total_qty }}</td>
+                        <td class="num">{{ i.total_revenue|floatformat:0 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="empty-cell">No data yet</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Loyal customers -->
+        <div class="card">
+            <div class="card-head">
+                <span class="card-head-title">Most loyal customers</span>
+                <a href="{% url 'admin_users' %}" class="card-head-link">All users →</a>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Customer</th>
+                        <th class="num">Orders</th>
+                        <th class="num">Spent</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in loyal_users %}
+                    <tr>
+                        <td><span class="rank-num {% if forloop.counter <= 3 %}top{% endif %}">{{ forloop.counter }}</span></td>
+                        <td>{{ u.customer_name }}</td>
+                        <td class="num">{{ u.total_orders }}</td>
+                        <td class="num">{{ u.total_spent|floatformat:0 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="empty-cell">No data yet</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Top spenders -->
+        <div class="card">
+            <div class="card-head">
+                <span class="card-head-title">Top spenders</span>
+                <a href="{% url 'admin_users' %}" class="card-head-link">All users →</a>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Customer</th>
+                        <th class="num">Orders</th>
+                        <th class="num">Spent</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in top_spenders %}
+                    <tr>
+                        <td><span class="rank-num {% if forloop.counter <= 3 %}top{% endif %}">{{ forloop.counter }}</span></td>
+                        <td>{{ u.customer_name }}</td>
+                        <td class="num">{{ u.total_orders }}</td>
+                        <td class="num">{{ u.total_spent|floatformat:0 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="empty-cell">No data yet</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Rider leaderboard -->
+        <div class="card">
+            <div class="card-head">
+                <span class="card-head-title">Rider leaderboard</span>
+                <a href="{% url 'manage_delivery' %}" class="card-head-link">All riders →</a>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Rider</th>
+                        <th class="num">Delivered</th>
+                        <th class="num">COD</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in rider_stats %}
+                    <tr>
+                        <td><span class="rank-num {% if forloop.counter <= 3 %}top{% endif %}">{{ forloop.counter }}</span></td>
+                        <td>
+                            <span class="rider-chip">🛵 {{ r.username }}</span>
+                        </td>
+                        <td class="num">{{ r.total_delivered|default:"0" }}</td>
+                        <td class="num">{{ r.cod_collected|floatformat:0|default:"—" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="empty-cell">No rider data yet</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Discount usage -->
+        <div class="card">
+            <div class="card-head">
+                <span class="card-head-title">Discount usage</span>
+                <a href="{% url 'manage_discounts' %}" class="card-head-link">All discounts →</a>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Code / Name</th>
+                        <th class="num">Used</th>
+                        <th class="num">Saved</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in discount_usage %}
+                    <tr>
+                        <td style="font-family:'DM Mono',monospace;font-size:12px;">{{ d.code|default:d.name }}</td>
+                        <td class="num">{{ d.usage_count|default:"0" }}</td>
+                        <td class="num">{{ d.total_saved|floatformat:0|default:"0" }}</td>
+                        <td>
+                            {% if d.is_active %}
+                                <span class="badge b-success">Active</span>
+                            {% else %}
+                                <span class="badge b-gray">Off</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="empty-cell">No discount data yet</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Payment method breakdown -->
+        <div class="card">
+            <div class="card-head">
+                <span class="card-head-title">Payment method breakdown</span>
+                <a href="{% url 'admin_orders' %}" class="card-head-link">All orders →</a>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Method</th>
+                        <th class="num">Orders</th>
+                        <th class="num">Revenue</th>
+                        <th>Share</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in payment_breakdown %}
+                    <tr>
+                        <td>
+                            {% if p.payment_method == 'COD' %}💵
+                            {% elif p.payment_method == 'ESEWA' %}💳
+                            {% elif p.payment_method == 'KHALTI' %}📱
+                            {% endif %}
+                            {{ p.payment_method }}
+                        </td>
+                        <td class="num">{{ p.count }}</td>
+                        <td class="num">{{ p.revenue|floatformat:0|default:"—" }}</td>
+                        <td>
+                            <div class="progress-bar-wrap">
+                                <div class="progress-bar">
+                                    <div class="progress-bar-fill {% if forloop.counter == 2 %}amber{% elif forloop.counter == 3 %}blue{% endif %}"
+                                        style="width:{{ p.share_pct|default:33 }}%"></div>
+                                </div>
+                                <span style="font-size:11px;color:var(--text3);min-width:32px;">{{ p.share_pct|default:"—" }}%</span>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="empty-cell">No payment data yet</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         LATEST ORDERS
+    ═══════════════════════════════════════════════ -->
+    <div class="section-title">
+        Latest orders
+        <a href="{% url 'admin_orders' %}">View all</a>
+    </div>
+    <div class="latest-wrap card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Cart ID</th>
+                    <th>Customer</th>
+                    <th>Item</th>
+                    <th class="num">Qty</th>
+                    <th class="num">Price</th>
+                    <th>Payment</th>
+                    <th>OTP</th>
+                    <th>Rider</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in latest_orders %}
+                <tr>
+                    <td class="mono">
+                        {% if item.cart %}{{ item.cart.uid|truncatechars:10 }}{% else %}—{% endif %}
+                    </td>
+                    <td style="font-weight:500;">{{ item.order.customer_name }}</td>
+                    <td>{{ item.pizza_name }}</td>
+                    <td class="num">{{ item.quantity }}</td>
+                    <td class="num">{{ item.discounted_price|floatformat:0 }}</td>
+                    <td>
+                        {% if item.is_paid %}
+                            <span class="badge b-success">Paid</span>
+                        {% else %}
+                            <span class="badge b-danger">Unpaid</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if item.otp_verified %}
+                            <span class="badge b-success">Verified</span>
+                        {% else %}
+                            <span class="badge b-warning">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if item.delivery_boy %}
+                            <span class="rider-chip" style="font-size:12px;">{{ item.delivery_boy.user.username }}</span>
+                        {% else %}
+                            <span class="badge b-gray">Unassigned</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="empty-cell">No orders yet</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+/* ── Live date ── */
+(function() {
+    const el = document.getElementById('live-date');
+    const d = new Date();
+    el.textContent = d.toLocaleDateString('en-US', { weekday:'short', year:'numeric', month:'short', day:'numeric' });
+})();
+
+/* ── Chart shared options ── */
+const FONT = 'DM Sans';
+const TEXT_COLOR = '#6b6b63';
+const GRID_COLOR = '#e4e3dc';
+
+google.charts.setOnLoadCallback(function() {
+    drawDaily();
+    drawCategory();
+    drawPayment();
+});
+
+function drawDaily() {
+    const raw = JSON.parse('{{ daily_json|escapejs }}');
+    const data = new google.visualization.DataTable();
+    data.addColumn('string', 'Day');
+    data.addColumn('number', 'Orders');
+    raw.forEach(function(r) { data.addRow([r.day, r.count]); });
+    new google.visualization.LineChart(document.getElementById('daily_chart')).draw(data, {
+        fontName: FONT, fontSize: 12, colors: ['#1a6b45'],
+        backgroundColor: 'transparent',
+        chartArea: { left: 50, right: 20, top: 20, bottom: 40, width: '100%', height: '80%' },
+        legend: { position: 'none' },
+        hAxis: { textStyle: { color: TEXT_COLOR, fontSize: 11 }, gridlines: { color: 'transparent' }, baselineColor: GRID_COLOR },
+        vAxis: { textStyle: { color: TEXT_COLOR, fontSize: 11 }, gridlines: { color: GRID_COLOR }, baselineColor: GRID_COLOR, minValue: 0 },
+        lineWidth: 2, pointSize: 4, pointShape: 'circle', curveType: 'function',
+        tooltip: { textStyle: { fontName: FONT, fontSize: 12 } },
+    });
+}
+
+function drawCategory() {
+    const raw = JSON.parse('{{ category_json|escapejs }}');
+    const data = new google.visualization.DataTable();
+    data.addColumn('string', 'Category');
+    data.addColumn('number', 'Revenue');
+    raw.forEach(function(r) { data.addRow([r.pizza__category__category_name, r.total_revenue || 0]); });
+    new google.visualization.ColumnChart(document.getElementById('category_chart')).draw(data, {
+        fontName: FONT, fontSize: 12, colors: ['#34d399'],
+        backgroundColor: 'transparent',
+        chartArea: { left: 55, right: 10, top: 20, bottom: 50, width: '100%', height: '75%' },
+        legend: { position: 'none' },
+        hAxis: { textStyle: { color: TEXT_COLOR, fontSize: 11 }, gridlines: { color: 'transparent' }, baselineColor: GRID_COLOR },
+        vAxis: { textStyle: { color: TEXT_COLOR, fontSize: 11 }, gridlines: { color: GRID_COLOR }, baselineColor: GRID_COLOR, minValue: 0 },
+        bar: { groupWidth: '55%' },
+        tooltip: { textStyle: { fontName: FONT, fontSize: 12 } },
+    });
+}
+
+function drawPayment() {
+    const raw = JSON.parse('{{ payment_json|escapejs }}');
+    const data = new google.visualization.DataTable();
+    data.addColumn('string', 'Method');
+    data.addColumn('number', 'Count');
+    raw.forEach(function(r) { data.addRow([r.payment_method, r.count || 0]); });
+    new google.visualization.PieChart(document.getElementById('payment_chart')).draw(data, {
+        fontName: FONT, fontSize: 12, colors: ['#fbbf24', '#60a5fa', '#a78bfa'],
+        backgroundColor: 'transparent',
+        chartArea: { left: 10, right: 10, top: 20, bottom: 30, width: '100%', height: '80%' },
+        legend: { position: 'bottom', textStyle: { color: TEXT_COLOR, fontSize: 11 } },
+        pieHole: 0.45, pieSliceBorderColor: '#ffffff',
+        tooltip: { textStyle: { fontName: FONT, fontSize: 12 } },
+    });
+}
+
+/* ── COD toggle AJAX ── */
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        for (const cookie of document.cookie.split(';')) {
+            const c = cookie.trim();
+            if (c.startsWith(name + '=')) {
+                cookieValue = decodeURIComponent(c.slice(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+document.addEventListener('change', function(e) {
+    const checkbox = e.target;
+    if (!checkbox.classList.contains('cod-toggle')) return;
+
+    const orderId = checkbox.dataset.orderId;
+    const row     = document.getElementById('cod-row-' + orderId);
+    const label   = document.getElementById('cod-label-' + orderId);
+
+    checkbox.disabled = true;
+    label.innerHTML = '<span class="spin"></span>';
+
+    fetch('/admin-panel/cod/toggle/' + orderId + '/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'X-Requested-With': 'XMLHttpRequest',
+        },
+    })
+    .then(res => res.json())
+    .then(data => {
+        checkbox.disabled = false;
+        if (data.success) {
+            const isPaid = data.is_paid;
+            checkbox.checked = isPaid;
+            row.className = isPaid ? 'cod-row-collected' : 'cod-row-pending';
+            row.dataset.status = isPaid ? 'collected' : 'pending';
+            label.innerHTML = isPaid
+                ? '<span class="badge b-success">Received</span>'
+                : '<span class="badge b-warning">Pending</span>';
+        } else {
+            checkbox.checked = !checkbox.checked;
+            label.innerHTML = '<span style="color:red;font-size:11px;">Error</span>';
+        }
+    })
+    .catch(() => {
+        checkbox.disabled = false;
+        checkbox.checked = !checkbox.checked;
+        label.innerHTML = '<span style="color:red;font-size:11px;">Failed</span>';
+    });
+});
+
+/* ── COD filter ── */
+function filterCOD(filter, btn) {
+    document.querySelectorAll('.cod-filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('#cod-tbody tr[data-status]').forEach(row => {
+        row.style.display = (filter === 'all' || row.dataset.status === filter) ? '' : 'none';
+    });
+}
+</script>
+{% endblock %}

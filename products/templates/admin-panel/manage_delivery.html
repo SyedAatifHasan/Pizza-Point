@@ -1,0 +1,66 @@
+{% extends "admin-panel/adminbase.html" %}
+{% block start %}
+<style>
+.page-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem; flex-wrap:wrap; gap:8px; }
+.page-title { font-size:15px; font-weight:600; color:#111; }
+.btn-add { background:#111; color:#fff; padding:7px 14px; font-size:13px; font-weight:500; border-radius:9px; text-decoration:none; transition:opacity 0.15s; display:inline-flex; align-items:center; gap:5px; }
+.btn-add:hover { opacity:0.82; }
+.card-table { background:#fff; border:1px solid #e8e8e4; border-radius:12px; overflow:hidden; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+thead th { padding:10px 12px; background:#f5f5f0; font-size:11px; font-weight:600; color:#666; text-transform:uppercase; letter-spacing:0.05em; border-bottom:1px solid #e8e8e4; text-align:left; }
+tbody td { padding:10px 12px; border-bottom:1px solid #f1f1ed; color:#111; vertical-align:middle; }
+tbody tr:last-child td { border-bottom:none; }
+tbody tr:hover td { background:#fafaf8; }
+.badge { font-size:11px; font-weight:500; padding:3px 9px; border-radius:999px; }
+.b-success { background:#d1fae5; color:#065f46; }
+.b-danger  { background:#fef2f2; color:#b91c1c; }
+.action-group { display:flex; gap:6px; }
+.mini-btn { font-size:12px; font-weight:500; padding:5px 10px; border-radius:7px; border:1px solid #e8e8e4; background:#fff; text-decoration:none; color:#444; transition:background 0.15s; white-space:nowrap; }
+.mini-btn:hover { background:#f5f5f0; }
+</style>
+ 
+<div class="page-header">
+    <div class="page-title">Manage Delivery Persons</div>
+    <a href="{% url 'add_delivery_person' %}" class="btn-add">+ Add Rider</a>
+</div>
+ 
+<div class="card-table">
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Username</th>
+                <th>Phone</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for d in delivery_persons %}
+            <tr>
+                <td style="color:#aaa;">{{ forloop.counter }}</td>
+                <td style="font-weight:500;">{{ d.user.username }}</td>
+                <td>{{ d.phone }}</td>
+                <td>
+                    {% if d.is_active %}
+                        <span class="badge b-success">Active</span>
+                    {% else %}
+                        <span class="badge b-danger">Inactive</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="action-group">
+                        <a href="{% url 'toggle_delivery' d.id %}" class="mini-btn">
+                            {% if d.is_active %}Deactivate{% else %}Activate{% endif %}
+                        </a>
+                        <a href="{% url 'update_delivery' d.id %}" class="mini-btn">Edit Phone</a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" style="text-align:center;padding:2rem;color:#aaa;">No delivery persons yet</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

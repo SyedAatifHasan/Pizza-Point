@@ -1,0 +1,31 @@
+{% extends "admin-panel/adminbase.html" %}
+{% block start %}
+<style>
+.ap-wrap { max-width: 420px; margin: 2rem auto; }
+.ap-card { background:#fff; border:1px solid #e8e8e4; border-radius:14px; padding:1.75rem; }
+.ap-title { font-size:15px; font-weight:600; color:#111; margin-bottom:1.25rem; padding-bottom:0.75rem; border-bottom:1px solid #e8e8e4; }
+.form-label { display:block; font-size:12px; font-weight:500; color:#666; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px; }
+.form-control { width:100%; padding:8px 10px; font-size:13px; border-radius:10px; border:1px solid #e8e8e4; background:#fff; font-family:inherit; color:#111; transition:border-color 0.15s; }
+.form-control:focus { border-color:#bbb; outline:none; box-shadow:0 0 0 3px rgba(0,0,0,0.04); }
+.btn-row { display:flex; gap:8px; margin-top:1rem; }
+.btn-primary { flex:1; background:#111; color:#fff; padding:9px 14px; font-size:13px; font-weight:500; border-radius:10px; border:none; cursor:pointer; font-family:inherit; transition:opacity 0.15s; }
+.btn-primary:hover { opacity:0.82; }
+.btn-outline { padding:9px 14px; font-size:13px; font-weight:500; border-radius:10px; border:1px solid #e8e8e4; background:#fff; color:#444; text-decoration:none; display:inline-flex; align-items:center; transition:background 0.15s; }
+.btn-outline:hover { background:#f5f5f0; }
+</style>
+ 
+<div class="ap-wrap">
+    <div class="ap-card">
+        <div class="ap-title">Update Phone — {{ delivery.user.username }}</div>
+        <form method="post">
+            {% csrf_token %}
+            <label class="form-label">Phone Number</label>
+            <input type="text" name="phone" value="{{ delivery.phone }}" class="form-control" required>
+            <div class="btn-row">
+                <button type="submit" class="btn-primary">Update</button>
+                <a href="{% url 'manage_delivery' %}" class="btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

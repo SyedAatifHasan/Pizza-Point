@@ -1,0 +1,572 @@
+{% extends "admin-panel/adminbase.html" %}
+{% block start %}
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --bg: #f6f5f1;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --border: #e4e3dc;
+    --border2: #d4d3cb;
+    --text: #1a1a18;
+    --text2: #6b6b63;
+    --text3: #9b9b90;
+    --green: #1a6b45;
+    --green-bg: #e8f5ee;
+    --green-mid: #34d399;
+    --amber: #92400e;
+    --amber-bg: #fef3c7;
+    --amber-mid: #fbbf24;
+    --blue: #1e3a5f;
+    --blue-bg: #dbeafe;
+    --blue-mid: #60a5fa;
+    --purple: #4c1d95;
+    --purple-bg: #ede9fe;
+    --red: #991b1b;
+    --red-bg: #fef2f2;
+}
+
+/* ── Layout ── */
+.orders-wrap {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* ── Page header ── */
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.page-title { font-size: 16px; font-weight: 600; color: var(--text); }
+.order-count-pill {
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-family: monospace;
+}
+
+/* ── Search bar ── */
+.search-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+    align-items: center;
+}
+.search-input {
+    flex: 1;
+    max-width: 320px;
+    font-size: 13px;
+    padding: 7px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+}
+.search-input:focus { border-color: var(--border2); }
+.search-btn {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--text);
+    color: #fff;
+    cursor: pointer;
+    transition: opacity 0.15s;
+}
+.search-btn:hover { opacity: 0.85; }
+.clear-btn {
+    font-size: 12px;
+    color: var(--text3);
+    text-decoration: none;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    transition: all 0.15s;
+}
+.clear-btn:hover { background: var(--surface2); color: var(--text); border-color: var(--border); }
+
+/* ── Filter rows ── */
+.filter-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.filter-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.filter-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text3);
+    min-width: 70px;
+}
+.filter-btn {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text2);
+    text-decoration: none;
+    transition: all 0.15s;
+    white-space: nowrap;
+}
+.filter-btn:hover { background: var(--border2); color: var(--text); }
+.filter-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+.filter-btn.active-green  { background: var(--green); color: #fff; border-color: var(--green); }
+.filter-btn.active-amber  { background: var(--amber); color: #fff; border-color: var(--amber); }
+.filter-btn.active-blue   { background: var(--blue);  color: #fff; border-color: var(--blue); }
+.filter-btn.active-purple { background: var(--purple); color: #fff; border-color: var(--purple); }
+
+/* ── Active filters summary ── */
+.active-filters {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+    font-size: 12px;
+    color: var(--text2);
+}
+.active-filter-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--blue-bg);
+    color: var(--blue);
+    border: 1px solid #93c5fd;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+}
+.active-filter-tag a {
+    color: var(--blue);
+    text-decoration: none;
+    font-weight: 700;
+    opacity: 0.7;
+}
+.active-filter-tag a:hover { opacity: 1; }
+
+/* ── Order cards ── */
+.order-grid { display: flex; flex-direction: column; gap: 10px; }
+
+.order-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    transition: box-shadow 0.15s;
+    position: relative;
+    overflow: hidden;
+}
+.order-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 100%;
+}
+.order-card.pending::before   { background: var(--amber-mid); }
+.order-card.delivered::before { background: var(--green-mid); }
+.order-card.out::before       { background: var(--blue-mid); }
+
+.order-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.07); }
+
+/* Card top row */
+.order-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.5rem;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.order-customer { font-size: 14px; font-weight: 600; color: var(--text); }
+.order-meta     { font-size: 11px; color: var(--text3); margin-top: 2px; font-family: monospace; display: flex; gap: 8px; }
+.order-address  {
+    font-size: 12px;
+    color: var(--text2);
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+    line-height: 1.4;
+}
+
+/* Items */
+.order-items { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 0.75rem; }
+.item-pill {
+    font-size: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 999px;
+    color: var(--text2);
+}
+
+/* Footer */
+.order-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-top: 1px solid var(--border);
+    padding-top: 0.75rem;
+    margin-top: 0.75rem;
+}
+.order-total {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    font-family: monospace;
+}
+.order-total-sub { font-size: 11px; color: var(--text3); font-weight: 400; margin-top: 1px; }
+
+.footer-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+/* Badges */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 9px;
+    border-radius: 999px;
+}
+.b-success { background: var(--green-bg);  color: var(--green); }
+.b-danger  { background: var(--red-bg);    color: var(--red); }
+.b-warning { background: var(--amber-bg);  color: var(--amber); }
+.b-blue    { background: var(--blue-bg);   color: var(--blue); }
+.b-gray    { background: var(--surface2);  color: var(--text2); }
+.b-purple  { background: var(--purple-bg); color: var(--purple); }
+
+/* Rider chip */
+.rider-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 999px;
+    color: var(--text2);
+    font-weight: 500;
+}
+
+/* Assign button */
+.btn-assign {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    text-decoration: none;
+    color: var(--text);
+    transition: all 0.15s;
+    white-space: nowrap;
+}
+.btn-assign:hover { background: var(--surface2); border-color: var(--border2); }
+.btn-assign.urgent {
+    background: var(--amber-bg);
+    border-color: var(--amber-mid);
+    color: var(--amber);
+}
+
+/* Order number */
+.order-num { font-size: 11px; color: var(--text3); font-family: monospace; }
+
+/* Payment method icon */
+.pm-icon { font-size: 13px; }
+
+/* Empty state */
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text3);
+}
+.empty-state-icon { font-size: 32px; margin-bottom: 0.75rem; }
+.empty-state-title { font-size: 14px; font-weight: 600; color: var(--text2); margin-bottom: 4px; }
+.empty-state-sub { font-size: 12px; }
+
+/* COD indicator */
+.cod-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--amber-bg);
+    color: var(--amber);
+    border: 1px solid #fcd34d;
+}
+.cod-badge.collected {
+    background: var(--green-bg);
+    color: var(--green);
+    border-color: #6ee7b7;
+}
+</style>
+
+<div class="orders-wrap">
+
+<!-- Page header -->
+<div class="page-header">
+    <div class="page-title">{{ page }}</div>
+    <span class="order-count-pill">{{ orders|length }} order{{ orders|length|pluralize }}</span>
+</div>
+
+<!-- Search -->
+<form method="get" class="search-row" id="searchForm">
+    {# Preserve existing filters when searching #}
+    {% if request.GET.status %}<input type="hidden" name="status" value="{{ request.GET.status }}">{% endif %}
+    {% if request.GET.payment %}<input type="hidden" name="payment" value="{{ request.GET.payment }}">{% endif %}
+    {% if request.GET.assigned %}<input type="hidden" name="assigned" value="{{ request.GET.assigned }}">{% endif %}
+    {% if request.GET.otp %}<input type="hidden" name="otp" value="{{ request.GET.otp }}">{% endif %}
+    {% if request.GET.period %}<input type="hidden" name="period" value="{{ request.GET.period }}">{% endif %}
+    <input
+        class="search-input"
+        type="text"
+        name="q"
+        value="{{ request.GET.q }}"
+        placeholder="Search customer name, phone, address…"
+        autocomplete="off"
+    >
+    <button type="submit" class="search-btn">Search</button>
+    {% if request.GET.q %}
+    <a href="?{% if request.GET.status %}status={{ request.GET.status }}&{% endif %}{% if request.GET.payment %}payment={{ request.GET.payment }}&{% endif %}{% if request.GET.assigned %}assigned={{ request.GET.assigned }}&{% endif %}{% if request.GET.otp %}otp={{ request.GET.otp }}&{% endif %}{% if request.GET.period %}period={{ request.GET.period }}{% endif %}" class="clear-btn">✕ Clear</a>
+    {% endif %}
+</form>
+
+<!-- Filters -->
+<div class="filter-section">
+    <!-- Status -->
+    <div class="filter-group">
+        <span class="filter-label">Status</span>
+        <a href="{% url 'admin_orders' %}{% if request.GET.q %}?q={{ request.GET.q }}&{% elif request.GET.payment or request.GET.assigned or request.GET.otp or request.GET.period %}?{% endif %}{% if request.GET.payment %}payment={{ request.GET.payment }}&{% endif %}{% if request.GET.assigned %}assigned={{ request.GET.assigned }}&{% endif %}{% if request.GET.otp %}otp={{ request.GET.otp }}&{% endif %}{% if request.GET.period %}period={{ request.GET.period }}{% endif %}"
+           class="filter-btn {% if not request.GET.status %}active{% endif %}">All</a>
+        <a href="?status=PENDING{% if request.GET.payment %}&payment={{ request.GET.payment }}{% endif %}{% if request.GET.assigned %}&assigned={{ request.GET.assigned }}{% endif %}{% if request.GET.otp %}&otp={{ request.GET.otp }}{% endif %}{% if request.GET.period %}&period={{ request.GET.period }}{% endif %}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+           class="filter-btn {% if request.GET.status == 'PENDING' %}active-amber{% endif %}">⏳ Pending</a>
+        <a href="?status=OUT_FOR_DELIVERY{% if request.GET.payment %}&payment={{ request.GET.payment }}{% endif %}{% if request.GET.assigned %}&assigned={{ request.GET.assigned }}{% endif %}{% if request.GET.otp %}&otp={{ request.GET.otp }}{% endif %}{% if request.GET.period %}&period={{ request.GET.period }}{% endif %}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+           class="filter-btn {% if request.GET.status == 'OUT_FOR_DELIVERY' %}active-blue{% endif %}">🛵 Out for delivery</a>
+        <a href="?status=DELIVERED{% if request.GET.payment %}&payment={{ request.GET.payment }}{% endif %}{% if request.GET.assigned %}&assigned={{ request.GET.assigned }}{% endif %}{% if request.GET.otp %}&otp={{ request.GET.otp }}{% endif %}{% if request.GET.period %}&period={{ request.GET.period }}{% endif %}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+           class="filter-btn {% if request.GET.status == 'DELIVERED' %}active-green{% endif %}">✓ Delivered</a>
+    </div>
+
+    <!-- Payment -->
+    <div class="filter-group">
+        <span class="filter-label">Payment</span>
+        <a href="?{% if request.GET.status %}status={{ request.GET.status }}&{% endif %}{% if request.GET.assigned %}assigned={{ request.GET.assigned }}&{% endif %}{% if request.GET.otp %}otp={{ request.GET.otp }}&{% endif %}{% if request.GET.period %}period={{ request.GET.period }}&{% endif %}{% if request.GET.q %}q={{ request.GET.q }}{% endif %}"
+           class="filter-btn {% if not request.GET.payment %}active{% endif %}">All</a>
+        <a href="?payment=PAID{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.assigned %}&assigned={{ request.GET.assigned }}{% endif %}{% if request.GET.otp %}&otp={{ request.GET.otp }}{% endif %}{% if request.GET.period %}&period={{ request.GET.period }}{% endif %}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+           class="filter-btn {% if request.GET.payment == 'PAID' %}active-green{% endif %}">✓ Paid</a>
+        <a href="?payment=UNPAID{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.assigned %}&assigned={{ request.GET.assigned }}{% endif %}{% if request.GET.otp %}&otp={{ request.GET.otp }}{% endif %}{% if request.GET.period %}&period={{ request.GET.period }}{% endif %}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+           class="filter-btn {% if request.GET.payment == 'UNPAID' %}active-amber{% endif %}">Unpaid</a>
+        <a href="?payment=COD{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.assigned %}&assigned={{ request.GET.assigned }}{% endif %}{% if request.GET.otp %}&otp={{ request.GET.otp }}{% endif %}{% if request.GET.period %}&period={{ request.GET.period }}{% endif %}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+           class="filter-btn {% if request.GET.payment == 'COD' %}active{% endif %}">💵 COD</a>
+        <a href="?payment=ESEWA{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.assigned %}&assigned={{ request.GET.assigned }}{% endif %}{% if request.GET.otp %}&otp={{ request.GET.otp }}{% endif %}{% if request.GET.period %}&period={{ request.GET.period }}{% endif %}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+           class="filter-btn {% if request.GET.payment == 'ESEWA' %}active{% endif %}">💳 eSewa</a>
+        <a href="?payment=KHALTI{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.assigned %}&assigned={{ request.GET.assigned }}{% endif %}{% if request.GET.otp %}&otp={{ request.GET.otp }}{% endif %}{% if request.GET.period %}&period={{ request.GET.period }}{% endif %}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+           class="filter-btn {% if request.GET.payment == 'KHALTI' %}active{% endif %}">📱 Khalti</a>
+    </div>
+
+    <!-- Assignment -->
+    <div class="filter-group">
+        <span class="filter-label">Rider</span>
+        <a href="?{% if request.GET.status %}status={{ request.GET.status }}&{% endif %}{% if request.GET.payment %}payment={{ request.GET.payment }}&{% endif %}{% if request.GET.otp %}otp={{ request.GET.otp }}&{% endif %}{% if request.GET.period %}period={{ request.GET.period }}&{% endif %}{% if request.GET.q %}q={{ request.GET.q }}{% endif %}"
+           class="filter-btn {% if not request.GET.assigned %}active{% endif %}">All</a>
+        <a href="?assigned=1{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.payment %}&payment={{ request.GET.payment }}{% endif %}{% if request.GET.otp %}&otp={{ request.GET.otp }}{% endif %}{% if request.GET.period %}&period={{ request.GET.period }}{% endif %}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+           class="filter-btn {% if request.GET.assigned == '1' %}active-green{% endif %}">Assigned</a>
+        <a href="?assigned=0{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.payment %}&payment={{ request.GET.payment }}{% endif %}{% if request.GET.otp %}&otp={{ request.GET.otp }}{% endif %}{% if request.GET.period %}&period={{ request.GET.period }}{% endif %}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+           class="filter-btn {% if request.GET.assigned == '0' %}active-amber{% endif %}">Unassigned</a>
+    </div>
+
+    <!-- OTP -->
+    <div class="filter-group">
+        <span class="filter-label">OTP</span>
+        <a href="?{% if request.GET.status %}status={{ request.GET.status }}&{% endif %}{% if request.GET.payment %}payment={{ request.GET.payment }}&{% endif %}{% if request.GET.assigned %}assigned={{ request.GET.assigned }}&{% endif %}{% if request.GET.period %}period={{ request.GET.period }}&{% endif %}{% if request.GET.q %}q={{ request.GET.q }}{% endif %}"
+           class="filter-btn {% if not request.GET.otp %}active{% endif %}">All</a>
+        <a href="?otp=verified{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.payment %}&payment={{ request.GET.payment }}{% endif %}{% if request.GET.assigned %}&assigned={{ request.GET.assigned }}{% endif %}{% if request.GET.period %}&period={{ request.GET.period }}{% endif %}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+           class="filter-btn {% if request.GET.otp == 'verified' %}active-green{% endif %}">✓ Verified</a>
+        <a href="?otp=pending{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.payment %}&payment={{ request.GET.payment }}{% endif %}{% if request.GET.assigned %}&assigned={{ request.GET.assigned }}{% endif %}{% if request.GET.period %}&period={{ request.GET.period }}{% endif %}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+           class="filter-btn {% if request.GET.otp == 'pending' %}active-amber{% endif %}">⏳ Pending</a>
+    </div>
+
+    <!-- Period -->
+    <div class="filter-group">
+        <span class="filter-label">Period</span>
+        <a href="?{% if request.GET.status %}status={{ request.GET.status }}&{% endif %}{% if request.GET.payment %}payment={{ request.GET.payment }}&{% endif %}{% if request.GET.assigned %}assigned={{ request.GET.assigned }}&{% endif %}{% if request.GET.otp %}otp={{ request.GET.otp }}&{% endif %}{% if request.GET.q %}q={{ request.GET.q }}{% endif %}"
+           class="filter-btn {% if not request.GET.period %}active{% endif %}">All time</a>
+        <a href="?period=today{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.payment %}&payment={{ request.GET.payment }}{% endif %}{% if request.GET.assigned %}&assigned={{ request.GET.assigned }}{% endif %}{% if request.GET.otp %}&otp={{ request.GET.otp }}{% endif %}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+           class="filter-btn {% if request.GET.period == 'today' %}active-purple{% endif %}">Today</a>
+        <a href="?period=month{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.payment %}&payment={{ request.GET.payment }}{% endif %}{% if request.GET.assigned %}&assigned={{ request.GET.assigned }}{% endif %}{% if request.GET.otp %}&otp={{ request.GET.otp }}{% endif %}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+           class="filter-btn {% if request.GET.period == 'month' %}active-purple{% endif %}">This month</a>
+    </div>
+</div>
+
+<!-- Active filter tags -->
+{% if request.GET.status or request.GET.payment or request.GET.assigned or request.GET.otp or request.GET.period or request.GET.q %}
+<div class="active-filters">
+    <span>Filters:</span>
+    {% if request.GET.q %}
+        <span class="active-filter-tag">Search: "{{ request.GET.q }}" <a href="?{% if request.GET.status %}status={{ request.GET.status }}&{% endif %}{% if request.GET.payment %}payment={{ request.GET.payment }}&{% endif %}{% if request.GET.assigned %}assigned={{ request.GET.assigned }}&{% endif %}{% if request.GET.otp %}otp={{ request.GET.otp }}&{% endif %}{% if request.GET.period %}period={{ request.GET.period }}{% endif %}">✕</a></span>
+    {% endif %}
+    {% if request.GET.status %}
+        <span class="active-filter-tag">{{ request.GET.status }} <a href="?{% if request.GET.payment %}payment={{ request.GET.payment }}&{% endif %}{% if request.GET.assigned %}assigned={{ request.GET.assigned }}&{% endif %}{% if request.GET.otp %}otp={{ request.GET.otp }}&{% endif %}{% if request.GET.period %}period={{ request.GET.period }}&{% endif %}{% if request.GET.q %}q={{ request.GET.q }}{% endif %}">✕</a></span>
+    {% endif %}
+    {% if request.GET.payment %}
+        <span class="active-filter-tag">{{ request.GET.payment }} <a href="?{% if request.GET.status %}status={{ request.GET.status }}&{% endif %}{% if request.GET.assigned %}assigned={{ request.GET.assigned }}&{% endif %}{% if request.GET.otp %}otp={{ request.GET.otp }}&{% endif %}{% if request.GET.period %}period={{ request.GET.period }}&{% endif %}{% if request.GET.q %}q={{ request.GET.q }}{% endif %}">✕</a></span>
+    {% endif %}
+    {% if request.GET.assigned == '1' %}
+        <span class="active-filter-tag">Assigned <a href="?{% if request.GET.status %}status={{ request.GET.status }}&{% endif %}{% if request.GET.payment %}payment={{ request.GET.payment }}&{% endif %}{% if request.GET.otp %}otp={{ request.GET.otp }}&{% endif %}{% if request.GET.period %}period={{ request.GET.period }}&{% endif %}{% if request.GET.q %}q={{ request.GET.q }}{% endif %}">✕</a></span>
+    {% elif request.GET.assigned == '0' %}
+        <span class="active-filter-tag">Unassigned <a href="?{% if request.GET.status %}status={{ request.GET.status }}&{% endif %}{% if request.GET.payment %}payment={{ request.GET.payment }}&{% endif %}{% if request.GET.otp %}otp={{ request.GET.otp }}&{% endif %}{% if request.GET.period %}period={{ request.GET.period }}&{% endif %}{% if request.GET.q %}q={{ request.GET.q }}{% endif %}">✕</a></span>
+    {% endif %}
+    {% if request.GET.otp %}
+        <span class="active-filter-tag">OTP {{ request.GET.otp }} <a href="?{% if request.GET.status %}status={{ request.GET.status }}&{% endif %}{% if request.GET.payment %}payment={{ request.GET.payment }}&{% endif %}{% if request.GET.assigned %}assigned={{ request.GET.assigned }}&{% endif %}{% if request.GET.period %}period={{ request.GET.period }}&{% endif %}{% if request.GET.q %}q={{ request.GET.q }}{% endif %}">✕</a></span>
+    {% endif %}
+    {% if request.GET.period %}
+        <span class="active-filter-tag">{{ request.GET.period|capfirst }} <a href="?{% if request.GET.status %}status={{ request.GET.status }}&{% endif %}{% if request.GET.payment %}payment={{ request.GET.payment }}&{% endif %}{% if request.GET.assigned %}assigned={{ request.GET.assigned }}&{% endif %}{% if request.GET.otp %}otp={{ request.GET.otp }}&{% endif %}{% if request.GET.q %}q={{ request.GET.q }}{% endif %}">✕</a></span>
+    {% endif %}
+    <a href="{% url 'admin_orders' %}" style="font-size:11px;color:var(--red);text-decoration:none;margin-left:4px;">Clear all ✕</a>
+</div>
+{% endif %}
+
+<!-- Orders -->
+<div class="order-grid">
+    {% for od in orders %}
+    <div class="order-card
+        {% if od.order.status == 'DELIVERED' %}delivered
+        {% elif od.order.status == 'OUT_FOR_DELIVERY' %}out
+        {% else %}pending{% endif %}">
+
+        <div class="order-top">
+            <div>
+                <div class="order-customer">{{ od.customer_name }}</div>
+                <div class="order-meta">
+                    {% if od.customer_phone %}<span>📞 {{ od.customer_phone }}</span>{% endif %}
+                    <span>{{ od.order.created_at|date:"d M Y, H:i" }}</span>
+                </div>
+            </div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+                <!-- Payment status -->
+                {% if od.is_paid %}
+                    <span class="badge b-success">Paid</span>
+                {% else %}
+                    <span class="badge b-danger">Unpaid</span>
+                {% endif %}
+
+                <!-- Delivery status -->
+                {% if od.order.status == 'DELIVERED' %}
+                    <span class="badge b-success">Delivered</span>
+                {% elif od.order.status == 'OUT_FOR_DELIVERY' %}
+                    <span class="badge b-blue">Out for delivery</span>
+                {% else %}
+                    <span class="badge b-warning">Pending</span>
+                {% endif %}
+
+                <!-- OTP -->
+                {% if od.otp_verified %}
+                    <span class="badge b-success">OTP ✓</span>
+                {% else %}
+                    <span class="badge b-gray">OTP ⏳</span>
+                {% endif %}
+
+                <!-- Payment method -->
+                {% if od.order.payment_method == 'COD' %}
+                    {% if od.order.payment_status == 'COMPLETED' %}
+                        <span class="cod-badge collected">💵 COD ✓</span>
+                    {% else %}
+                        <span class="cod-badge">💵 COD</span>
+                    {% endif %}
+                {% elif od.order.payment_method == 'ESEWA' %}
+                    <span class="badge b-purple">💳 eSewa</span>
+                {% elif od.order.payment_method == 'KHALTI' %}
+                    <span class="badge b-purple">📱 Khalti</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="order-address">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="2" style="flex-shrink:0;margin-top:2px;"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            {{ od.customer_address }}
+        </div>
+
+        {% if od.cart %}
+        <div class="order-items">
+            {% for item in od.cart.cart_items.all %}
+                {% if item.quantity > 0 %}
+                <span class="item-pill">{{ item.pizza.pizza_name }} × {{ item.quantity }}</span>
+                {% endif %}
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="order-footer">
+            <div>
+                <div class="order-total">Rs. {{ od.total_after_discount|floatformat:0 }}</div>
+                {% if od.order.payment_method == 'COD' and od.order.paid_amount %}
+                    <div class="order-total-sub">
+                        Collected: Rs. {{ od.order.paid_amount|floatformat:0 }}
+                        {% if od.order.paid_amount > od.total_after_discount %}
+                            <span style="color:#059669;">(+{{ od.order.paid_amount|add:"-0"|floatformat:0 }} over)</span>
+                        {% elif od.order.paid_amount < od.total_after_discount %}
+                            <span style="color:var(--red);">(short)</span>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+            <div class="footer-right">
+                {% if od.delivery_boy %}
+                    <span class="rider-chip">🛵 {{ od.delivery_boy.user.username }}</span>
+                {% else %}
+                    <a href="{% url 'assign_delivery' od.cart.uid %}"
+                       class="btn-assign {% if od.order.status == 'PENDING' %}urgent{% endif %}">
+                        + Assign Rider
+                    </a>
+                {% endif %}
+                <span class="order-num">#{{ od.counter }}</span>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+        <div class="empty-state-icon">📋</div>
+        <div class="empty-state-title">No orders found</div>
+        <div class="empty-state-sub">Try adjusting your filters or search term</div>
+    </div>
+    {% endfor %}
+</div>
+
+</div>
+{% endblock %}

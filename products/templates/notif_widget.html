@@ -1,0 +1,251 @@
+<!-- this is notif_widget.html -->
+{% if request.user.is_authenticated %}
+<style>
+    #notif-popup-global {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 99999;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        pointer-events: none;
+        max-width: 340px;
+        width: calc(100vw - 48px);
+    }
+
+    .g-toast {
+        background: #fff;
+        border: 1px solid #e8e8e4;
+        border-radius: 12px;
+        padding: 14px 16px;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+        pointer-events: all;
+        animation: gToastIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        position: relative;
+        overflow: hidden;
+    }
+
+    @keyframes gToastIn {
+        from {
+            opacity: 0;
+            transform: translateX(40px) scale(0.95);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateX(0) scale(1);
+        }
+    }
+
+    .g-toast.out {
+        animation: gToastOut 0.2s ease-in both;
+    }
+
+    @keyframes gToastOut {
+        from {
+            opacity: 1;
+            max-height: 200px;
+        }
+
+        to {
+            opacity: 0;
+            max-height: 0;
+            padding: 0;
+            margin: 0;
+        }
+    }
+
+    .g-toast::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        border-radius: 12px 0 0 12px;
+        background: #111;
+    }
+
+    .g-toast.type-order_placed::before {
+        background: #34d399;
+    }
+
+    .g-toast.type-delivered::before {
+        background: #60a5fa;
+    }
+
+    .g-toast.type-info::before {
+        background: #a78bfa;
+    }
+
+    .g-toast-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        flex-shrink: 0;
+        background: #f5f5f0;
+        margin-left: 4px;
+    }
+
+    .g-toast-body {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .g-toast-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: #111;
+        margin-bottom: 3px;
+    }
+
+    .g-toast-msg {
+        font-size: 12px;
+        color: #666;
+        line-height: 1.4;
+    }
+
+    .g-toast-otp {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 12px;
+        font-weight: 700;
+        background: #fef3c7;
+        color: #92400e;
+        border: 1px solid #fde68a;
+        padding: 3px 10px;
+        border-radius: 6px;
+        margin-top: 5px;
+        font-family: monospace;
+    }
+
+    .g-toast-link {
+        display: inline-block;
+        font-size: 11px;
+        color: #111;
+        font-weight: 500;
+        text-decoration: none;
+        border: 1px solid #e8e8e4;
+        padding: 2px 8px;
+        border-radius: 5px;
+        margin-top: 5px;
+    }
+
+    .g-toast-close {
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: #ccc;
+        font-size: 14px;
+        padding: 0;
+        flex-shrink: 0;
+    }
+
+    .g-toast-close:hover {
+        color: #999;
+    }
+
+    .g-toast-progress {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: #e8e8e4;
+    }
+
+    .g-toast-bar {
+        height: 100%;
+        background: #111;
+        animation: gBarShrink 5s linear forwards;
+    }
+
+    .g-toast.type-order_placed .g-toast-bar {
+        background: #34d399;
+    }
+
+    .g-toast.type-delivered .g-toast-bar {
+        background: #60a5fa;
+    }
+
+    .g-toast.type-info .g-toast-bar {
+        background: #a78bfa;
+    }
+
+    @keyframes gBarShrink {
+        from {
+            width: 100%
+        }
+
+        to {
+            width: 0%
+        }
+    }
+</style>
+
+<div id="notif-popup-global"></div>
+
+<script>
+    (function () {
+        const POLL = 20000;
+        let knownIds = null;
+
+        function icon(t) {
+            if (t === 'order_placed') return '🍕';
+            if (t === 'delivered') return '✅';
+            if (t === 'assigned') return '🚴';
+            if (t === 'payment') return '💳';
+            return 'ℹ️';
+        }
+
+        function showToast(n) {
+            const c = document.getElementById('notif-popup-global');
+            const d = document.createElement('div');
+            d.className = `g-toast type-${n.notif_type}`;
+            const imgH = n.image_url
+                ? `<img src="${n.image_url}" style="width:36px;height:36px;border-radius:7px;object-fit:cover;flex-shrink:0;margin-left:4px;" />`
+                : `<div class="g-toast-icon">${icon(n.notif_type)}</div>`;
+            const otpH = n.otp ? `<div class="g-toast-otp">🔐 OTP: ${n.otp}</div>` : '';
+            const lnkH = n.link ? `<a href="${n.link}" class="g-toast-link">View →</a>` : '';
+            d.innerHTML = `${imgH}<div class="g-toast-body"><div class="g-toast-title">${n.title}</div><div class="g-toast-msg">${n.message}</div>${otpH}${lnkH}</div><button class="g-toast-close" onclick="this.closest('.g-toast').remove()">✕</button><div class="g-toast-progress"><div class="g-toast-bar"></div></div>`;
+            c.appendChild(d);
+            setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 220); }, 5200);
+        }
+
+        function poll() {
+            fetch('/notifications/json/', { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                .then(r => r.json())
+                .then(data => {
+                    const notifs = data.notifications;
+                    const ids = new Set(notifs.map(n => n.id));
+                    if (knownIds !== null) {
+                        notifs.filter(n => !n.is_read && !knownIds.has(n.id)).forEach(showToast);
+                    } else {
+                        // Show unread toasts on first load too
+                        notifs.filter(n => !n.is_read).slice(0, 3).forEach(showToast);
+                    }
+                    knownIds = ids;
+                    // Update badge — works for both injected bell and deliverybase native bell
+                    const unread = notifs.filter(n => !n.is_read).length;
+                    const badges = document.querySelectorAll('#notif-bell-badge, #global-notif-badge, .notif-badge');
+                    badges.forEach(badge => {
+                        badge.style.display = unread ? 'flex' : 'none';
+                        badge.textContent = unread > 9 ? '9+' : unread;
+                    });
+                }).catch(() => { });
+        }
+
+        poll();
+        setInterval(poll, POLL);
+    })();
+</script>
+{% endif %}

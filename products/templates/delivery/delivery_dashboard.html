@@ -1,0 +1,246 @@
+{% extends "deliverybase.html" %}
+{% load static %}
+
+{% block title %}My Deliveries{% endblock %}
+
+{% block start %}
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 2rem 1rem; font-family: sans-serif; }
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 12px; }
+h2 { font-size: 18px; font-weight: 500; color: #111; }
+.badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; padding: 5px 12px; border-radius: 999px; background: #f5f5f0; color: #666; border: 1px solid #e8e8e4; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: #888; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+.stat { background: #f5f5f0; border-radius: 8px; padding: 0.875rem 1rem; }
+.stat-label { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+.stat-val { font-size: 22px; font-weight: 500; color: #111; }
+.stat-val.warning { color: #b45309; }
+.stat-val.success { color: #0f6e56; }
+
+/* Filter section */
+.filter-section { background: #fff; border: 1px solid #e8e8e4; border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; }
+.filter-title { font-size: 11px; font-weight: 500; color: #888; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.75rem; }
+.filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.filter-group { display: flex; flex-direction: column; gap: 3px; }
+.filter-group label { font-size: 11px; color: #888; }
+.filter-grid input,
+.filter-grid select { font-size: 13px; padding: 7px 10px; border-radius: 8px; border: 1px solid #ddd; background: #fff; color: #111; outline: none; width: 100%; font-family: sans-serif; }
+.filter-grid input:focus,
+.filter-grid select:focus { border-color: #aaa; }
+.btn-row { display: flex; gap: 6px; margin-top: 10px; }
+.btn-filter { padding: 7px 16px; font-size: 13px; font-weight: 500; background: #111; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-family: sans-serif; }
+.btn-filter:hover { opacity: 0.85; }
+.btn-clear { padding: 7px 14px; font-size: 13px; background: transparent; color: #888; border: 1px solid #e2e2de; border-radius: 8px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; font-family: sans-serif; }
+
+/* Order cards */
+.order-list { display: flex; flex-direction: column; gap: 10px; }
+.order-card { background: #fff; border: 1px solid #e8e8e4; border-radius: 0 12px 12px 0; padding: 1rem 1.25rem; }
+.order-card.pending { border-left: 3px solid #EF9F27; }
+.order-card.delivered { border-left: 3px solid #1D9E75; }
+.order-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 6px; }
+.cust { display: flex; align-items: center; gap: 10px; }
+.avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; flex-shrink: 0; }
+.avatar.warning { background: #fef3c7; color: #92400e; }
+.avatar.success { background: #d1fae5; color: #065f46; }
+.cust-name { font-size: 14px; font-weight: 500; color: #111; }
+.cust-phone { font-size: 12px; color: #888; margin-top: 2px; }
+.pills-row { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+.pill { font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 999px; }
+.pill.out { background: #fef3c7; color: #92400e; }
+.pill.done { background: #d1fae5; color: #065f46; }
+.pill.cod { background: #fef9c3; color: #854d0e; }
+.pill.esewa { background: #dcfce7; color: #166534; }
+.pill.khalti { background: #ede9fe; color: #5b21b6; }
+.order-meta { display: flex; gap: 1.25rem; font-size: 12px; color: #888; margin-bottom: 0.5rem; flex-wrap: wrap; }
+.order-total { font-size: 13px; font-weight: 500; color: #111; margin-bottom: 0.75rem; }
+.order-total span { font-weight: 400; color: #888; font-size: 12px; }
+.items-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 0.75rem; }
+.item-tag { font-size: 12px; background: #f5f5f0; border: 1px solid #e8e8e4; padding: 3px 10px; border-radius: 999px; color: #444; }
+.otp-form { display: flex; gap: 8px; flex-wrap: wrap; }
+.otp-form input { flex: 1; min-width: 120px; font-size: 13px; padding: 7px 10px; border: 1px solid #ddd; border-radius: 8px; background: #fff; color: #111; outline: none; font-family: sans-serif; }
+.otp-form input:focus { border-color: #aaa; }
+.otp-btn { padding: 7px 14px; font-size: 13px; font-weight: 500; background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; border-radius: 8px; cursor: pointer; white-space: nowrap; font-family: sans-serif; }
+.otp-btn:hover { background: #a7f3d0; }
+.done-tag { font-size: 13px; color: #888; }
+.alert { padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 1rem; }
+.alert-success { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+.alert-error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+.empty { text-align: center; padding: 3rem 1rem; color: #888; font-size: 14px; background: #f5f5f0; border-radius: 12px; }
+.empty-title { font-size: 15px; font-weight: 500; color: #444; margin-bottom: 6px; }
+</style>
+
+<div class="wrap">
+
+    {% if messages %}
+        {% for msg in messages %}
+            <div class="alert alert-{{ msg.tags }}">{{ msg }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="topbar">
+        <h2>My deliveries</h2>
+        <div class="badge">
+            <div class="dot"></div>
+            {{ total_orders }} total order{{ total_orders|pluralize }}
+        </div>
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <div class="stat-label">Total</div>
+            <div class="stat-val">{{ orders|length }}</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Pending</div>
+            <div class="stat-val warning">{{ pending_count }}</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Delivered</div>
+            <div class="stat-val success">{{ delivered_count }}</div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <form method="get" class="filter-section">
+        <div class="filter-title">Filter orders</div>
+        <div class="filter-grid">
+
+            <div class="filter-group">
+                <label>Customer / phone</label>
+                <input type="text" name="search" value="{{ request.GET.search }}" placeholder="Name or phone...">
+            </div>
+
+            <div class="filter-group">
+                <label>Item name</label>
+                <input type="text" name="item" value="{{ request.GET.item }}" placeholder="e.g. Margherita">
+            </div>
+
+            <div class="filter-group">
+                <label>Delivery status</label>
+                <select name="status">
+                    <option value="">All status</option>
+                    <option value="pending"   {% if request.GET.status == 'pending' %}selected{% endif %}>Out for delivery</option>
+                    <option value="delivered" {% if request.GET.status == 'delivered' %}selected{% endif %}>Delivered</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Payment method</label>
+                <select name="payment">
+                    <option value="">All methods</option>
+                    <option value="COD"    {% if request.GET.payment == 'COD' %}selected{% endif %}>COD</option>
+                    <option value="ESEWA"  {% if request.GET.payment == 'ESEWA' %}selected{% endif %}>eSewa</option>
+                    <option value="KHALTI" {% if request.GET.payment == 'KHALTI' %}selected{% endif %}>Khalti</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>From date</label>
+                <input type="date" name="date_from" value="{{ request.GET.date_from }}">
+            </div>
+
+            <div class="filter-group">
+                <label>To date</label>
+                <input type="date" name="date_to" value="{{ request.GET.date_to }}">
+            </div>
+
+            <div class="filter-group">
+                <label>Min total (Rs.)</label>
+                <input type="number" name="min_total" value="{{ request.GET.min_total }}" placeholder="0" min="0">
+            </div>
+
+            <div class="filter-group">
+                <label>Max total (Rs.)</label>
+                <input type="number" name="max_total" value="{{ request.GET.max_total }}" placeholder="9999" min="0">
+            </div>
+
+        </div>
+        <div class="btn-row">
+            <button type="submit" class="btn-filter">Apply filters</button>
+            <a href="{% url 'delivery_dashboard' %}" class="btn-clear">Clear</a>
+        </div>
+    </form>
+
+    {% if orders %}
+    <div class="order-list">
+        {% for cart in orders %}
+        <div class="order-card {% if cart.otp_verified %}delivered{% else %}pending{% endif %}">
+
+            <div class="order-top">
+                <div class="cust">
+                    <div class="avatar {% if cart.otp_verified %}success{% else %}warning{% endif %}">
+                        {{ cart.user.first_name|first|upper }}{{ cart.user.last_name|first|upper }}
+                    </div>
+                    <div>
+                        <div class="cust-name">
+                            {{ cart.user.first_name }} {{ cart.user.last_name }}
+                            <span style="font-weight:400;color:#888;">({{ cart.user.username }})</span>
+                        </div>
+                        <div class="cust-phone">{{ cart.user.profile.phone }}</div>
+                    </div>
+                </div>
+                <div class="pills-row">
+                    {% if cart.otp_verified %}
+                        <span class="pill done">Delivered</span>
+                    {% else %}
+                        <span class="pill out">Out for delivery</span>
+                    {% endif %}
+                    {% with order=cart.order_set.first %}
+                        {% if order.payment_method == 'COD' %}
+                            <span class="pill cod">COD</span>
+                        {% elif order.payment_method == 'ESEWA' %}
+                            <span class="pill esewa">eSewa</span>
+                        {% elif order.payment_method == 'KHALTI' %}
+                            <span class="pill khalti">Khalti</span>
+                        {% endif %}
+                    {% endwith %}
+                </div>
+            </div>
+
+            <div class="order-meta">
+                <span>{{ cart.user.profile.address }}</span>
+                <span>Order #{{ cart.uid|truncatechars:8 }}</span>
+                <span>{{ cart.created_at|date:"d M Y" }}</span>
+            </div>
+
+            {% with order=cart.order_set.first %}
+            <div class="order-total">
+                Rs. {{ order.total_after_discount|default:"—" }}
+                <span>({{ cart.cart_items.count }} item{{ cart.cart_items.count|pluralize }})</span>
+            </div>
+            {% endwith %}
+
+            <div class="items-wrap">
+                {% for item in cart.cart_items.all %}
+                    {% if item.quantity > 0 %}
+                    <span class="item-tag">{{ item.pizza.pizza_name }} × {{ item.quantity }}</span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            {% if not cart.otp_verified %}
+            <form method="post" action="{% url 'mark_delivered' cart.uid %}" class="otp-form">
+                {% csrf_token %}
+                <input type="text" name="otp" placeholder="Enter OTP" maxlength="6" required>
+                <input type="number" name="paid_amount" placeholder="Cash collected (Rs.)" step="0.01" min="0"
+                    {% with order=cart.order_set.first %}{% if order.payment_method != 'COD' %}disabled{% endif %}{% endwith %}
+                    required>
+                <button type="submit" class="otp-btn">Verify &amp; deliver</button>
+            </form>
+            {% else %}
+            <div class="done-tag">Completed — OTP verified</div>
+            {% endif %}
+
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">
+        <div class="empty-title">No deliveries found</div>
+        <div>Try adjusting your filters or wait for new assignments.</div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

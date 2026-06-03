@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Delivery Panel{% endblock %}</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f5f0;
+            color: #111;
+            padding-top: 66px;
+        }
+
+        /* notification button */
+        .nav-icon-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            border: 1px solid #e8e8e4;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            color: #111;
+            text-decoration: none;
+            transition: background 0.15s;
+        }
+
+        .nav-icon-btn:hover {
+            background: #f5f5f0;
+        }
+
+        .notif-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #111;
+            color: #fff;
+            font-size: 9px;
+            font-weight: 700;
+            min-width: 16px;
+            height: 16px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+        }
+
+        /* drawer links */
+        .drawer-link {
+            text-decoration: none;
+            color: #111;
+            font-size: 14px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            transition: background 0.15s;
+        }
+
+        .drawer-link:hover {
+            background: #f5f5f0;
+        }
+
+        /* ── Navbar ── */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 56px;
+            background: #fff;
+            border-bottom: 1px solid #e8e8e4;
+            display: flex;
+            align-items: center;
+            padding: 0 1.5rem;
+            z-index: 100;
+            gap: 1rem;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: 500;
+            color: #111;
+            text-decoration: none;
+        }
+
+        .brand-icon {
+            width: 30px;
+            height: 30px;
+            background: #f5f5f0;
+            border: 1px solid #e8e8e4;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .brand-icon svg {
+            width: 16px;
+            height: 16px;
+            stroke: #111;
+        }
+
+        .navbar-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-greeting {
+            font-size: 13px;
+            color: #888;
+        }
+
+        .nav-greeting strong {
+            color: #111;
+            font-weight: 500;
+        }
+
+        .btn-logout {
+            font-size: 12px;
+            font-weight: 500;
+            padding: 6px 14px;
+            border-radius: 8px;
+            border: 1px solid #e8e8e4;
+            background: #fff;
+            color: #b91c1c;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.15s;
+        }
+
+        .btn-logout:hover {
+            background: #fef2f2;
+        }
+
+        .btn-login {
+            font-size: 12px;
+            font-weight: 500;
+            padding: 6px 14px;
+            border-radius: 8px;
+            border: 1px solid #e8e8e4;
+            background: #111;
+            color: #fff;
+            cursor: pointer;
+            text-decoration: none;
+            transition: opacity 0.15s;
+        }
+
+        .btn-login:hover {
+            opacity: 0.85;
+        }
+
+
+        /* ── Main content ── */
+        .main-content {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 1.5rem 1rem;
+        }
+
+        /* ── Password toggle (used in login page) ── */
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-wrap svg.field-icon {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 15px;
+            height: 15px;
+            stroke: #bbb;
+            pointer-events: none;
+        }
+
+        .toggle-pw {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            stroke: #bbb;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .toggle-pw:hover svg {
+            stroke: #555;
+        }
+
+        .toggle-pw svg {
+            width: 16px;
+            height: 16px;
+            pointer-events: none;
+        }
+
+        /* Hide desktop navbar items on mobile */
+        @media (max-width: 600px) {
+            .navbar-right {
+                display: none !important;
+            }
+
+
+            body {
+                padding-bottom: 60px;
+            }
+
+            .bottom-nav {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                height: 58px;
+                background: #fff;
+                border-top: 1px solid #e8e8e4;
+                display: flex;
+                align-items: center;
+                justify-content: space-around;
+                z-index: 300;
+                padding: 0 6px;
+            }
+
+            .bn-item {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 3px;
+                text-decoration: none;
+                color: #888;
+                font-size: 10px;
+                font-weight: 500;
+                position: relative;
+            }
+
+            .bn-item svg {
+                width: 20px;
+                height: 20px;
+            }
+
+            .bn-item.active,
+            .bn-item:hover {
+                color: #111;
+            }
+
+            .bn-badge {
+                position: absolute;
+                top: 3px;
+                right: 24%;
+                background: #111;
+                color: #fff;
+                font-size: 8px;
+                font-weight: 700;
+                min-width: 14px;
+                height: 14px;
+                border-radius: 999px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 0 3px;
+                border: 1px solid #fff;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a class="navbar-brand" href="{% url 'delivery_dashboard' %}">
+            <div class="brand-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8">
+                    <rect x="1" y="3" width="15" height="13" rx="2" />
+                    <path d="M16 8h4l3 3v5h-7V8z" />
+                    <circle cx="5.5" cy="18.5" r="2.5" />
+                    <circle cx="18.5" cy="18.5" r="2.5" />
+                </svg>
+            </div>
+            Delivery panel
+        </a>
+
+        <!-- Desktop Nav -->
+        <div class="navbar-right" data-has-bell="true">
+            {% if user.is_authenticated %}
+
+            <span class="nav-greeting">
+                Hello, <strong>{{ user.username }}</strong>
+            </span>
+
+            <a class="btn-logout" href="{% url 'logout' %}?next={% url 'delivery_login' %}">
+                Logout
+            </a>
+
+            {% else %}
+
+            <a class="btn-login" href="{% url 'delivery_login' %}">
+                Login
+            </a>
+
+            {% endif %}
+        </div>
+
+    </nav>
+
+
+    <!-- Main content -->
+    <div class="main-content">
+        {% block start %}{% endblock %}
+    </div>
+
+    <script>
+        const hamburger = document.getElementById('hamburger');
+        const navDrawer = document.getElementById('navDrawer');
+        hamburger.addEventListener('click', () => navDrawer.classList.toggle('open'));
+    </script>
+    {% include 'notif_popup.html' %}
+    {% include 'notif_widget.html' %}
+
+    {% if request.user.is_authenticated %}
+    <style>
+        @media (max-width: 640px) {
+            .bottom-nav {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                background: #fff;
+                border-top: 1px solid #e8e8e4;
+                display: flex;
+                align-items: center;
+                justify-content: space-around;
+                height: 58px;
+                z-index: 200;
+                padding: 0 8px;
+            }
+
+            body {
+                padding-bottom: 58px;
+            }
+
+            .bn-item {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 3px;
+                text-decoration: none;
+                color: #888;
+                font-size: 10px;
+                font-weight: 500;
+                flex: 1;
+                padding: 6px 0;
+                border-radius: 8px;
+                transition: color 0.15s;
+                position: relative;
+            }
+
+            .bn-item.active {
+                color: #111;
+            }
+
+            .bn-item svg {
+                width: 20px;
+                height: 20px;
+            }
+
+            .bn-badge {
+                position: absolute;
+                top: 2px;
+                right: 18%;
+                background: #111;
+                color: #fff;
+                font-size: 8px;
+                font-weight: 700;
+                min-width: 14px;
+                height: 14px;
+                border-radius: 999px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 0 3px;
+                border: 1px solid #fff;
+            }
+        }
+
+        @media (min-width: 641px) {
+            .bottom-nav {
+                display: none;
+            }
+        }
+    </style>
+    {% endif %}
+</body>
+
+</html>
